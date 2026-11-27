@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Profile and prices, booking rules, weekly hours, blocked periods, the curriculum by vehicle track.
+import TourEntry from '@/components/tour/TourEntry.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
 import { useRouter } from 'vue-router'
@@ -237,6 +238,8 @@ onMounted(load)
 
       <PrivacyCard class="mb-7" />
     </template>
+
+    <TourEntry v-if="!auth.acting" role="instructor" class="mb-7" />
 
     <section class="mb-7 grid gap-2">
       <button type="button" class="btn btn-secondary btn-block" @click="openInvite"><Link2 :size="18" />{{ t('settings.invite') }}</button>

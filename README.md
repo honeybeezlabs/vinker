@@ -81,6 +81,7 @@ Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, A
 - Messages with the instructor and a translate button; sign documents on the phone.
 
 **Everywhere**
+- A welcome tour over the live screens for instructors and students, once on first sign-in and again from settings.
 - Hebrew, Arabic and Russian, right-to-left and left-to-right, every screen checked at 360, 390 and 430px.
 - Installable PWA, offline banner, reduced-motion support, push notifications once VAPID keys are set.
 
@@ -118,6 +119,8 @@ Demo accounts (password `Hege-demo-2026!`, local only):
 
 Public pages: `/t/dana-levi` (join page), `/join/demo-invite-yael-token` (student invite), `/school/demo-employee-invite` (employee invite).
 
+Accounts on a hosted project: `npm run user:create -- --help` (instructors, employees, students; see [`DEPLOY.md`](DEPLOY.md) §13).
+
 ## Quality
 
 ```bash
@@ -127,7 +130,7 @@ npm run test:e2e               # Playwright against the local stack (reset the s
 npm run screens                # screenshots + the three-language layout audit
 ```
 
-At the time of writing: 344 database tests, 201 unit tests, 30 end-to-end tests, and 0 layout findings across every screen in Hebrew, Arabic and Russian at 360, 390 and 430px.
+At the time of writing: 344 database tests, 220 unit tests, 34 end-to-end tests, and 0 layout findings across every screen and every tour stop in Hebrew, Arabic and Russian at 360, 390 and 430px.
 
 ## Deploy
 

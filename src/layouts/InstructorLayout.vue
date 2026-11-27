@@ -6,11 +6,11 @@ import TabBar from '@/components/ui/TabBar.vue'
 import ActingBanner from '@/components/team/ActingBanner.vue'
 // Computed so the labels follow a language switch.
 const tabs = computed(() => [
-  { to: '/i', label: t('nav.today'), icon: Sun, exact: true },
-  { to: '/i/calendar', label: t('nav.calendar'), icon: CalendarDays },
-  { to: '/i/students', label: t('nav.students'), icon: Users },
-  { to: '/i/tests', label: t('nav.tests'), icon: Award },
-  { to: '/i/more', label: t('nav.more'), icon: Ellipsis, match: ['/i/more', '/i/vehicles', '/i/finance', '/i/reports', '/i/settings', '/i/notifications', '/i/school', '/i/team'] },
+  { to: '/i', label: t('nav.today'), icon: Sun, exact: true, tour: 'tab-today' },
+  { to: '/i/calendar', label: t('nav.calendar'), icon: CalendarDays, tour: 'tab-calendar' },
+  { to: '/i/students', label: t('nav.students'), icon: Users, tour: 'tab-students' },
+  { to: '/i/tests', label: t('nav.tests'), icon: Award, tour: 'tab-tests' },
+  { to: '/i/more', label: t('nav.more'), icon: Ellipsis, tour: 'tab-more', match: ['/i/more', '/i/vehicles', '/i/finance', '/i/reports', '/i/settings', '/i/notifications', '/i/school', '/i/team'] },
 ])
 </script>
 

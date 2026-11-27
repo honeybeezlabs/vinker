@@ -119,6 +119,19 @@ async function useLanguage(page: Page, locale: string, settingsPath: string) {
   await expect(page.locator('html')).toHaveAttribute('lang', locale)
 }
 
+// The welcome tour: every stop's card, over the real screen it lives on.
+async function auditTour(page: Page, from: string, L: (label: string) => string) {
+  await page.goto(from); await page.getByTestId('tour-entry').click()
+  for (let step = 1; ; step++) {
+    await page.getByTestId('tour-count').filter({ hasText: new RegExp(`^${step}\\D`) }).waitFor()
+    await audit(page, L(`tour:${step}`))
+    if (await page.getByTestId('tour-skip').count() === 0) break
+    await page.getByTestId('tour-next').click()
+  }
+  await page.getByTestId('tour-next').click()
+  await expect(page.getByTestId('tour')).toHaveCount(0)
+}
+
 for (const locale of ['he', 'ar', 'ru']) {
   for (const width of WIDTHS) {
     test(`instructor ${locale} @${width}`, async ({ page }) => {
@@ -147,6 +160,7 @@ for (const locale of ['he', 'ar', 'ru']) {
       await page.goto('/i/tests'); await page.getByRole('tab', { name: new RegExp(esc(tr(locale, 'רשימת הטסטים'))) }).click(); await audit(page, L('tests:list'))
       await page.goto('/i/students'); await page.getByTestId('import-open').click(); await audit(page, L('sheet:import')); await page.keyboard.press('Escape')
       await page.goto('/i/more'); await page.getByTestId('feedback-entry').click(); await audit(page, L('sheet:feedback')); await page.keyboard.press('Escape')
+      await auditTour(page, '/i/settings', L)
       if (locale !== 'he') await useLanguage(page, 'he', '/i/settings')
       for (const l of logs) findings.push({ screen: L('console'), width, kind: 'console', el: l })
     })
@@ -176,6 +190,7 @@ for (const locale of ['he', 'ar', 'ru']) {
       for (const tab of ['מטרות לימוד', 'סיכומים']) { await page.getByRole('tab', { name: new RegExp(esc(tr(locale, tab))) }).click(); await audit(page, L(`s:progress:${tab}`)) }
       await page.goto('/s/theory'); await page.getByRole('button', { name: tr(locale, 'התחלת תרגול') }).click(); await audit(page, L('s:theory:round'))
       await page.goto('/s/documents'); await page.locator('a[href^="/s/sign/"]').first().click(); await audit(page, L('s:sign'))
+      await auditTour(page, '/s/me', L)
       if (locale !== 'he') await useLanguage(page, 'he', '/s/me')
       for (const l of logs) findings.push({ screen: L('console'), width, kind: 'console', el: l })
     })

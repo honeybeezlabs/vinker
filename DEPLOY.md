@@ -277,6 +277,24 @@ Recommended: send each pilot instructor `https://app.<your-domain>/auth` and let
 password. They confirm the email and land in onboarding. Check them in the first query of step 12
 (`role = instructor` once onboarding is done).
 
+**Ready-made accounts, from this machine.** `npm run user:create` makes a confirmed account that is ready to sign in
+(no email needed), through the same database functions the app uses:
+
+```bash
+# an instructor (default hours Sun-Thu 08:00-20:00, Fri 08:00-13:00; they change it in settings)
+npm run user:create -- --env <keys file> --role instructor --email dana@example.com --name "דנה לוי" --phone 0521234567 --price 180
+# an employed instructor or a partner in an existing school
+npm run user:create -- --env <keys file> --role instructor --email avi@example.com --name "אבי גולן" --school-owner dana@example.com --as employee
+# a student of an instructor
+npm run user:create -- --env <keys file> --role student --email noa@example.com --name "נועה כהן" --instructor dana@example.com --class B
+```
+
+The keys file holds the project URL (or `supabase_project_id`), the browser key and the **server key**
+(`SUPABASE_SECRET_KEY` / `supabase_secret_key`). Keep that file on your own machine; it is never part of the app.
+The password is typed twice and never shown, or `--generate` prints a strong one once on the terminal. Nothing is
+saved. If a step fails, the half-made account is deleted, so the command can simply run again. The person accepts the
+terms on first sign-in, and the welcome tour starts on their home screen.
+
 Prefer self sign-up over the dashboard's **Invite user**. If you do invite or create someone, they set their own password
 with "שכחתי סיסמה" on the sign-in screen: the email links to `/reset` (needs working SMTP, step 6, and the redirect URLs,
 step 5). Password minimum is 8 characters in the app; set the same in step 6.

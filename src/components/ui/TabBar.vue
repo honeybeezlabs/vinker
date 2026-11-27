@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { haptics } from '@/composables/useHaptics'
 import { isRtl, t } from '@/i18n'
 
-const props = defineProps<{ tabs: Array<{ to: string; label: string; icon: Component; exact?: boolean; match?: string[] }> }>()
+const props = defineProps<{ tabs: Array<{ to: string; label: string; icon: Component; exact?: boolean; match?: string[]; tour?: string }> }>()
 const route = useRoute()
 const router = useRouter()
 
@@ -39,6 +39,7 @@ function go(to: string) {
         class="relative z-10 flex min-h-[3.4rem] flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-colors duration-200"
         :class="i === activeIndex ? 'text-ink' : 'text-white/55 hover:text-white'"
         :aria-current="i === activeIndex ? 'page' : undefined"
+        :data-tour="tab.tour"
         @click="go(tab.to)"
       >
         <span class="icon grid place-items-center" :class="{ active: i === activeIndex }">

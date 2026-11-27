@@ -17,6 +17,7 @@ import PreferencesCard from '@/components/platform/PreferencesCard.vue'
 import PrivacyCard from '@/components/pilot/PrivacyCard.vue'
 import FeedbackSheet from '@/components/pilot/FeedbackSheet.vue'
 import StudentDocsLink from '@/components/platform/StudentDocsLink.vue'
+import TourEntry from '@/components/tour/TourEntry.vue'
 import { loadPhotos, photoPathFor, photoUrl, removePhoto, resizeToJpeg, updateMyProfile, uploadPhoto } from '@/lib/profile'
 import { SPOKEN_LANGUAGES, languageName } from '@/lib/translate'
 
@@ -165,6 +166,8 @@ onMounted(() => { void ensure() })
       </span>
       <ChevronLeft :size="18" class="dir-icon shrink-0 text-line-2" />
     </button>
+
+    <TourEntry role="student" class="fade-up-3 mb-8" />
 
     <PreferencesCard class="fade-up-3 mb-8" />
 
