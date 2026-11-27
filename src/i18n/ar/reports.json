@@ -1,0 +1,28 @@
+{
+  "title": "التقارير",
+  "prevMonth": "الشهر السابق",
+  "nextMonth": "الشهر التالي",
+  "income": "الدخل",
+  "lessons": "الدروس",
+  "barsAria": "الدروس حسب اليوم، المجموع {count}",
+  "dayLessons": { "zero": "يوم {day} · لا دروس", "one": "يوم {day} · درس واحد", "two": "يوم {day} · درسان", "few": "يوم {day} · {count} دروس", "many": "يوم {day} · {count} درسًا", "other": "يوم {day} · {count} درس" },
+  "charged": "مستحقات الدروس",
+  "profit": "بعد مصاريف المركبات",
+  "planned": "دروس قادمة",
+  "newStudents": "طلاب جدد",
+  "testsPass": "نجاح في الامتحان",
+  "testsFail": "رسوب في الامتحان",
+  "testsPlanned": "امتحانات مخطّطة",
+  "noShows": "حالات غياب",
+  "cancelled": "إلغاءات",
+  "discounts": "خصومات",
+  "vehicleCosts": "مصاريف المركبات",
+  "byMethod": "طرق الدفع",
+  "export": "تصدير دروس الشهر إلى Excel",
+  "csv": {
+    "file": "دروس-{month}",
+    "date": "التاريخ", "time": "الساعة", "student": "الطالب", "kind": "النوع", "vehicle": "المركبة", "status": "الحالة", "price": "السعر", "result": "النتيجة",
+    "statusCancelled": "أُلغي", "statusNoShow": "غياب", "statusHeld": "تمّ/مخطّط",
+    "pass": "نجاح", "fail": "رسوب"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "vehicleDoc": "{vehicle} · {doc}",
+  "docs": {
+    "annual_test_until": "טסט שנתי",
+    "insurance_until": "ביטוח",
+    "licence_until": "רישיון כלי הרכב"
+  },
+  "docMissing": "לא הוזן",
+  "docExpired": {
+    "one": "פג לפני יום",
+    "two": "פג לפני יומיים",
+    "other": "פג לפני {count} ימים"
+  },
+  "docToday": "פג היום",
+  "docSoon": {
+    "one": "עוד יום אחד",
+    "two": "עוד יומיים",
+    "other": "עוד {count} ימים"
+  },
+  "awaitingOne": "{name} · ממתין לתוצאה",
+  "awaitingMany": {
+    "one": "מבחן אחד ממתין לתוצאה",
+    "two": "שני מבחנים ממתינים לתוצאה",
+    "other": "{count} מבחנים ממתינים לתוצאה"
+  },
+  "awaitingText": "לעדכן הצלחה או כישלון",
+  "readyTitle": "{name} · מוכנות מלאה לטסט",
+  "readyText": "כל הדרישות הושלמו. נשאר לקבוע מועד.",
+  "debtOne": "{name} · חוב פתוח",
+  "debtMany": {
+    "one": "חוב פתוח אחד",
+    "two": "שני חובות פתוחים",
+    "other": "{count} חובות פתוחים"
+  },
+  "birthdayTitle": "{name} · יום הולדת היום",
+  "birthdayText": "מזל טוב"
+}

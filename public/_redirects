@@ -1,0 +1,4 @@
+# SPA fallback: every path that is not a file serves index.html (the router takes over).
+# Netlify needs this rule. Cloudflare Pages already does this on its own when there is no
+# 404.html, and logs "infinite loop detected ... ignored" for this line: that warning is harmless.
+/*    /index.html   200

@@ -1,0 +1,13 @@
+{
+  "to": "ترجمة إلى {lang}",
+  "web": "ترجمة إلى {lang} في Google Translate",
+  "webHint": "يُفتح Google Translate في علامة تبويب جديدة",
+  "working": "جارٍ الترجمة",
+  "downloading": "تنزيل اللغة إلى الجهاز · {pct}%",
+  "label": "ترجمة",
+  "onDevice": "تُرجمت على الجهاز، ولم يُرسل النص إلى أي مكان",
+  "showOriginal": "عرض الأصل",
+  "showTranslation": "عرض الترجمة",
+  "unavailable": "لا يمكن الترجمة على هذا الجهاز.",
+  "openWeb": "فتح في Google Translate"
+}

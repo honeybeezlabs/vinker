@@ -1,0 +1,41 @@
+{
+  "vehicleDoc": "{vehicle} · {doc}",
+  "docs": {
+    "annual_test_until": "Техосмотр",
+    "insurance_until": "Страховка",
+    "licence_until": "Регистрация ТС"
+  },
+  "docMissing": "Дата не указана",
+  "docExpired": {
+    "one": "срок истёк {count} день назад",
+    "few": "срок истёк {count} дня назад",
+    "many": "срок истёк {count} дней назад",
+    "other": "срок истёк {count} дня назад"
+  },
+  "docToday": "Срок истекает сегодня",
+  "docSoon": {
+    "one": "остался {count} день",
+    "few": "осталось {count} дня",
+    "many": "осталось {count} дней",
+    "other": "осталось {count} дня"
+  },
+  "awaitingOne": "{name} · ждёт результата",
+  "awaitingMany": {
+    "one": "{count} экзамен ждёт результата",
+    "few": "{count} экзамена ждут результата",
+    "many": "{count} экзаменов ждут результата",
+    "other": "{count} экзамена ждут результата"
+  },
+  "awaitingText": "Отметьте: сдал или не сдал",
+  "readyTitle": "{name} · к экзамену всё готово",
+  "readyText": "Все требования выполнены. Осталось назначить дату.",
+  "debtOne": "{name} · есть долг",
+  "debtMany": {
+    "one": "{count} неоплаченный долг",
+    "few": "{count} неоплаченных долга",
+    "many": "{count} неоплаченных долгов",
+    "other": "{count} неоплаченных долга"
+  },
+  "birthdayTitle": "{name} · сегодня день рождения",
+  "birthdayText": "Самое время поздравить"
+}

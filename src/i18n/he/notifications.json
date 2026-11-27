@@ -1,0 +1,65 @@
+{
+  "title": "התראות",
+  "unread": "חדש",
+  "bellUnread": {
+    "one": "התראות, אחת חדשה",
+    "two": "התראות, {count} חדשות",
+    "other": "התראות, {count} חדשות"
+  },
+  "empty": {
+    "title": "שקט כאן.",
+    "text": "כשיקבעו, יזיזו או יבטלו שיעור, זה יופיע כאן."
+  },
+  "when": "{day} בשעה {time}",
+  "kinds": {
+    "lesson_booked": {
+      "student": "נקבע לך שיעור",
+      "instructor": "{name} · שיעור חדש",
+      "bySchool": "בית הספר קבע שיעור ל{name}"
+    },
+    "lesson_cancelled": {
+      "student": "השיעור בוטל",
+      "instructor": "{name} · ביטול שיעור",
+      "bySchool": "בית הספר ביטל את השיעור של {name}"
+    },
+    "lesson_moved": {
+      "student": "השיעור הועבר",
+      "instructor": "{name} · העברת שיעור",
+      "bySchool": "בית הספר הזיז את השיעור של {name}"
+    },
+    "test_result": {
+      "pass": "עברת! כל הכבוד",
+      "other": "תוצאת המבחן עודכנה"
+    },
+    "lesson_summary": "סיכום שיעור חדש",
+    "sign_request": "מסמך לחתימה",
+    "document_signed": {
+      "title": "{name} · {title}",
+      "body": "נחתם"
+    },
+    "message": {
+      "student": "הודעה חדשה מהמורה",
+      "instructor": "{name} · הודעה חדשה"
+    },
+    "join_request": {
+      "title": "{name} · בקשת הצטרפות",
+      "body": "רוצה ללמוד: {category}"
+    }
+  },
+  "offline": "אין חיבור לרשת. אפשר לעיין, אבל לא לקבוע שיעורים.",
+  "countdown": {
+    "now": "עכשיו",
+    "in": "בעוד {span}",
+    "inHoursMinutes": "בעוד {hours} ו־{minutes}",
+    "minutes": {
+      "one": "{count} דק׳",
+      "two": "{count} דק׳",
+      "other": "{count} דק׳"
+    },
+    "hours": {
+      "one": "שעה",
+      "two": "שעתיים",
+      "other": "{count} שעות"
+    }
+  }
+}

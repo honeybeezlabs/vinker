@@ -1,0 +1,51 @@
+{
+  "title": "Календарь",
+  "blockTime": "Закрыть время",
+  "newLesson": "Новый урок",
+  "modeDay": "День",
+  "modeWeek": "Неделя",
+  "vehicleFilter": "Фильтр по транспортному средству",
+  "allVehicles": "Все ТС",
+  "prevWeek": "Предыдущая неделя",
+  "nextWeek": "Следующая неделя",
+  "pickDay": "Выбор дня",
+  "now": "Сейчас",
+  "blocked": "Закрыто",
+  "blockRemoved": "Время снова открыто",
+  "removeBlock": "Открыть время",
+  "emptyTitle": "В этот день уроков нет",
+  "emptyText": "Добавьте урок или закройте день, если не работаете.",
+  "weekLessonAria": "{name}, {time}",
+  "status": {
+    "cancelled": "Отменён",
+    "noShow": "Неявка",
+    "done": "Проведён"
+  },
+  "summary": {
+    "lessons": {
+      "one": "урок",
+      "few": "урока",
+      "many": "уроков",
+      "other": "урока"
+    },
+    "hours": "часы занятий",
+    "income": "ожидаемый доход",
+    "tests": {
+      "one": "{count} экзамен",
+      "few": "{count} экзамена",
+      "many": "{count} экзаменов",
+      "other": "{count} экзамена"
+    }
+  },
+  "block": {
+    "endBeforeStart": "Время окончания должно быть позже начала.",
+    "saved": "Время закрыто",
+    "wholeDay": "Весь день",
+    "range": "Часы",
+    "from": "С",
+    "to": "До",
+    "reason": "Причина (видна только вам)",
+    "reasonPlaceholder": "Отпуск, экзамен, сервис…",
+    "submit": "Закрыть"
+  }
+}

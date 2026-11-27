@@ -1,0 +1,13 @@
+{
+  "to": "Перевести на {lang}",
+  "web": "Перевести на {lang} в Google Translate",
+  "webHint": "Откроется Google Translate в новой вкладке",
+  "working": "Переводим",
+  "downloading": "Загрузка языка на устройство · {pct}%",
+  "label": "Перевод",
+  "onDevice": "Переведено на устройстве, текст никуда не отправлялся",
+  "showOriginal": "Показать оригинал",
+  "showTranslation": "Показать перевод",
+  "unavailable": "На этом устройстве перевод недоступен.",
+  "openWeb": "Открыть в Google Translate"
+}

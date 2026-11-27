@@ -1,0 +1,29 @@
+{
+  "greeting": "{greeting}، {name}",
+  "cockpit": "لوحة القيادة",
+  "nextLesson": "الدرس القادم",
+  "noUpcoming": "لا دروس قريبة",
+  "addLesson": "درس",
+  "ringLessons": "دروس اليوم",
+  "ringFree": "يوم بلا دروس",
+  "statToday": "اليوم",
+  "statWeek": "هذا الأسبوع",
+  "statStudents": "الطلاب",
+  "attentionLabel": "يحتاج انتباهك",
+  "attentionTitle": "بحاجة إلى متابعة",
+  "todayTitle": "اليوم",
+  "calendar": "التقويم",
+  "quietTitle": "يوم هادئ.",
+  "quietText": "لا دروس اليوم. يمكنك إضافة درس، أو حجب اليوم في التقويم.",
+  "remindersTitle": "تذكيرات الغد",
+  "remindersText": "{lessons} · رسالة واتساب جاهزة لكل طالب",
+  "laterThisWeek": "لاحقًا هذا الأسبوع",
+  "noStudents": "لا طلاب بعد. أضِف طالبًا وأرسل له رابط دعوة.",
+  "reminders": {
+    "message": "مرحبًا {name}، تذكير: {kind} غدًا الساعة {time}. أراك قريبًا! {sender}",
+    "messagePickup": "مرحبًا {name}، تذكير: {kind} غدًا الساعة {time}، نلتقي عند {place}. أراك قريبًا! {sender}",
+    "hint": "الضغط يفتح واتساب والرسالة جاهزة. يبقى فقط أن ترسلها.",
+    "opened": "فُتحت",
+    "noPhone": "لا يوجد هاتف"
+  }
+}

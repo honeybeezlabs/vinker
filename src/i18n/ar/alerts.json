@@ -1,0 +1,45 @@
+{
+  "vehicleDoc": "{vehicle} · {doc}",
+  "docs": {
+    "annual_test_until": "الفحص السنوي",
+    "insurance_until": "التأمين",
+    "licence_until": "رخصة المركبة"
+  },
+  "docMissing": "غير مُدخل",
+  "docExpired": {
+    "one": "انتهى قبل يوم",
+    "two": "انتهى قبل يومين",
+    "few": "انتهى قبل {count} أيام",
+    "many": "انتهى قبل {count} يومًا",
+    "other": "انتهى قبل {count} يوم"
+  },
+  "docToday": "ينتهي اليوم",
+  "docSoon": {
+    "one": "بقي يوم واحد",
+    "two": "بقي يومان",
+    "few": "بقيت {count} أيام",
+    "many": "بقي {count} يومًا",
+    "other": "بقي {count} يوم"
+  },
+  "awaitingOne": "{name} · بانتظار النتيجة",
+  "awaitingMany": {
+    "one": "امتحان واحد بانتظار النتيجة",
+    "two": "امتحانان بانتظار النتيجة",
+    "few": "{count} امتحانات بانتظار النتيجة",
+    "many": "{count} امتحانًا بانتظار النتيجة",
+    "other": "{count} امتحان بانتظار النتيجة"
+  },
+  "awaitingText": "سجّل النجاح أو الرسوب",
+  "readyTitle": "{name} · كل متطلبات الامتحان مكتملة",
+  "readyText": "اكتملت كل المتطلبات. بقي تحديد الموعد.",
+  "debtOne": "{name} · دين مفتوح",
+  "debtMany": {
+    "one": "دين مفتوح واحد",
+    "two": "دينان مفتوحان",
+    "few": "{count} ديون مفتوحة",
+    "many": "{count} دينًا مفتوحًا",
+    "other": "{count} دين مفتوح"
+  },
+  "birthdayTitle": "{name} · عيد ميلاد اليوم",
+  "birthdayText": "كل عام وأنت بخير"
+}

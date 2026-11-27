@@ -1,0 +1,28 @@
+{
+  "title": "Отчёты",
+  "prevMonth": "Предыдущий месяц",
+  "nextMonth": "Следующий месяц",
+  "income": "Доход",
+  "lessons": "Уроки",
+  "barsAria": "Уроки по дням, всего {count}",
+  "dayLessons": { "one": "{day}-е число · {count} урок", "few": "{day}-е число · {count} урока", "many": "{day}-е число · {count} уроков", "other": "{day}-е число · {count} урока" },
+  "charged": "Начислено за уроки",
+  "profit": "За вычетом расходов на ТС",
+  "planned": "Ещё запланировано",
+  "newStudents": "Новые ученики",
+  "testsPass": "Экзамен сдан",
+  "testsFail": "Экзамен не сдан",
+  "testsPlanned": "Экзамены впереди",
+  "noShows": "Неявки",
+  "cancelled": "Отмены",
+  "discounts": "Скидки",
+  "vehicleCosts": "Расходы на ТС",
+  "byMethod": "Как платили",
+  "export": "Выгрузить уроки месяца в Excel",
+  "csv": {
+    "file": "уроки-{month}",
+    "date": "Дата", "time": "Время", "student": "Ученик", "kind": "Тип", "vehicle": "ТС", "status": "Статус", "price": "Цена", "result": "Результат",
+    "statusCancelled": "Отменён", "statusNoShow": "Неявка", "statusHeld": "Проведён/запланирован",
+    "pass": "Сдал", "fail": "Не сдал"
+  }
+}

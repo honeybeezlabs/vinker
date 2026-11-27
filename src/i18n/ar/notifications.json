@@ -1,0 +1,71 @@
+{
+  "title": "الإشعارات",
+  "unread": "جديد",
+  "bellUnread": {
+    "one": "الإشعارات، إشعار جديد واحد",
+    "two": "الإشعارات، إشعاران جديدان",
+    "few": "الإشعارات، {count} إشعارات جديدة",
+    "many": "الإشعارات، {count} إشعارًا جديدًا",
+    "other": "الإشعارات، {count} إشعار جديد"
+  },
+  "empty": {
+    "title": "لا جديد هنا.",
+    "text": "عندما يُحجز درس أو يُنقل موعده أو يُلغى، سيظهر ذلك هنا."
+  },
+  "when": "{day} الساعة {time}",
+  "kinds": {
+    "lesson_booked": {
+      "student": "تم حجز درس لك",
+      "instructor": "{name} · درس جديد",
+      "bySchool": "المدرسة حجزت درسًا لـ{name}"
+    },
+    "lesson_cancelled": {
+      "student": "تم إلغاء الدرس",
+      "instructor": "{name} · إلغاء درس",
+      "bySchool": "المدرسة ألغت درس {name}"
+    },
+    "lesson_moved": {
+      "student": "تم تغيير موعد الدرس",
+      "instructor": "{name} · تغيير موعد درس",
+      "bySchool": "المدرسة غيّرت موعد درس {name}"
+    },
+    "test_result": {
+      "pass": "نجحت! أحسنت",
+      "other": "تم تحديث نتيجة الاختبار"
+    },
+    "lesson_summary": "ملخص درس جديد",
+    "sign_request": "مستند ينتظر توقيعك",
+    "document_signed": {
+      "title": "{name} · {title}",
+      "body": "تم التوقيع"
+    },
+    "message": {
+      "student": "رسالة جديدة من المدرّب",
+      "instructor": "{name} · رسالة جديدة"
+    },
+    "join_request": {
+      "title": "{name} · طلب انضمام",
+      "body": "الرخصة المطلوبة: {category}"
+    }
+  },
+  "offline": "لا يوجد اتصال بالشبكة. يمكنك التصفح، لكن لا يمكن حجز الدروس.",
+  "countdown": {
+    "now": "الآن",
+    "in": "بعد {span}",
+    "inHoursMinutes": "بعد {hours} و{minutes}",
+    "minutes": {
+      "one": "دقيقة",
+      "two": "دقيقتين",
+      "few": "{count} دقائق",
+      "many": "{count} دقيقة",
+      "other": "{count} دقيقة"
+    },
+    "hours": {
+      "one": "ساعة",
+      "two": "ساعتين",
+      "few": "{count} ساعات",
+      "many": "{count} ساعة",
+      "other": "{count} ساعة"
+    }
+  }
+}

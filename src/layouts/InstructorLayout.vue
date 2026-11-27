@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { CalendarDays, Sun, Users, Award, Ellipsis } from '@lucide/vue'
+import { t } from '@/i18n'
+import TabBar from '@/components/ui/TabBar.vue'
+import ActingBanner from '@/components/team/ActingBanner.vue'
+// Computed so the labels follow a language switch.
+const tabs = computed(() => [
+  { to: '/i', label: t('nav.today'), icon: Sun, exact: true },
+  { to: '/i/calendar', label: t('nav.calendar'), icon: CalendarDays },
+  { to: '/i/students', label: t('nav.students'), icon: Users },
+  { to: '/i/tests', label: t('nav.tests'), icon: Award },
+  { to: '/i/more', label: t('nav.more'), icon: Ellipsis, match: ['/i/more', '/i/vehicles', '/i/finance', '/i/reports', '/i/settings', '/i/notifications', '/i/school', '/i/team'] },
+])
+</script>
+
+<template>
+  <!-- One root, so the app-level route transition can animate the whole shell. -->
+  <div>
+    <!-- While the owner runs an employee's diary: whose, and the way back. -->
+    <ActingBanner />
+    <RouterView />
+    <TabBar :tabs="tabs" />
+  </div>
+</template>

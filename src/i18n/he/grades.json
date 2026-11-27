@@ -1,0 +1,84 @@
+{
+  "current": { "eyebrow": "דרגה בלימוד" },
+  "ladder": {
+    "aria": "סולם הדרגות",
+    "state": { "done": "הושלם", "current": "עכשיו", "next": "בהמשך", "missing": "אין", "fork": "מה הלאה" }
+  },
+  "min": {
+    "who": "עם רישיון {held}",
+    "whoFor": "עם ותק {time} ברישיון {held}",
+    "whoAny": "עם רישיון נהיגה כלשהו",
+    "line": "{who}: המינימום ל־{category} הוא {lessons}",
+    "lineInstead": "{who}: המינימום ל־{category} הוא {lessons} במקום {base}",
+    "none": "{who}: אין מינימום שיעורים ל־{category}",
+    "waiting": "רישיון {held} מ־{since}. מ־{date} המינימום ל־{category} יורד ל־{lessons}.",
+    "waitingNone": "רישיון {held} מ־{since}. מ־{date} לא יהיה מינימום שיעורים ל־{category}.",
+    "possibleTitle": "מה יכול לקצר את הדרך",
+    "personal": "בתיק נקבע יעד אישי של {lessons}, והוא זה שנספר."
+  },
+  "pre": {
+    "title": "תנאי לדרגה {category}",
+    "need": "רישיון {held}",
+    "needFor": "רישיון {held}, ותק {time} לפחות",
+    "met": "יש מ־{since}. התנאי מתקיים.",
+    "waiting": "יש מ־{since}. התנאי יתקיים ב־{date}.",
+    "missing": "אין בתיק",
+    "summaryMet": "התנאי מתקיים.",
+    "summaryOn": "יתקיים ב־{date}. עד אז אי אפשר לגשת לטסט.",
+    "summaryMissing": "חסר רישיון קודם. בלעדיו אי אפשר לגשת לטסט.",
+    "oneOf": "מספיק אחד מאלה:"
+  },
+  "held": {
+    "title": "רישיונות שכבר יש",
+    "add": "הוספת רישיון",
+    "since": "מ־{date}",
+    "remove": "הסרת רישיון {category}",
+    "empty": "אין בתיק רישיונות קודמים.",
+    "category": "דרגה",
+    "date": "תאריך קבלה",
+    "needDate": "צריך תאריך קבלה.",
+    "futureDate": "התאריך עוד לא הגיע.",
+    "added": "הרישיון נוסף לתיק",
+    "removed": "הרישיון הוסר",
+    "auto": "טסט שעבר בהצלחה נרשם כאן לבד."
+  },
+  "upgrade": {
+    "cta": "מעבר לדרגה הבאה",
+    "ctaAny": "מעבר לדרגה אחרת",
+    "passedTitle": "הטסט ב־{category} עבר בהצלחה.",
+    "passedText": "אפשר להמשיך באותו תיק לדרגה הבאה. הרישיון נשמר, וספירת השיעורים מתחילה מחדש.",
+    "title": "לאיזו דרגה עוברים?",
+    "usual": "הצעד הרגיל",
+    "other": "דרגות אחרות",
+    "all": "כל הדרגות",
+    "alreadyHeld": "כבר יש רישיון בדרגה הזו",
+    "confirmTitle": "מעבר מ־{from} ל־{to}?",
+    "confirm": "כן, לעבור ל־{to}",
+    "keepsHeld": "{from} יישמר ברישיונות שכבר יש.",
+    "notPassed": "לא נרשם טסט שעבר ב־{from}, ולכן {from} לא יירשם כרישיון.",
+    "restarts": "ספירת השיעורים ל־{to} מתחילה מאפס.",
+    "paperwork": "התאריכים של טופס ירוק, בדיקת ראייה, תיאוריה ואגרת מבחן מתאפסים.",
+    "reactivates": "התיק יחזור למצב פעיל.",
+    "targetCleared": "יעד השיעורים האישי יימחק.",
+    "vehicle": "כלי קבוע שלא מתאים ל־{to} יוסר מהתיק.",
+    "history": "השיעורים הקודמים נשארים בתיק.",
+    "done": "התיק עבר לדרגה {to}"
+  },
+  "time": {
+    "years": { "one": "שנה", "two": "שנתיים", "other": "{count} שנים" },
+    "months": { "one": "חודש", "two": "חודשיים", "other": "{count} חודשים" },
+    "ageWithMonths": "{years} ו־{months} חודשים"
+  },
+  "req": {
+    "lessonsOf": "{done} מתוך {target}",
+    "dateOf": "תאריך: {title}",
+    "auto": "אוטומטי",
+    "fromLicences": "לפי הרישיונות"
+  },
+  "age": {
+    "title": "גיל לטסט: {age}",
+    "noBirth": "אין תאריך לידה בתיק, אז אי אפשר לבדוק.",
+    "reached": "הגיל הושג ב־{date}.",
+    "reachOn": "מגיעים לגיל ב־{date}. אי אפשר לקבוע טסט לפני כן."
+  }
+}

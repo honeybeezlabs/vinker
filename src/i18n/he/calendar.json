@@ -1,0 +1,49 @@
+{
+  "title": "יומן",
+  "blockTime": "חסימת זמן",
+  "newLesson": "שיעור חדש",
+  "modeDay": "יום",
+  "modeWeek": "שבוע",
+  "vehicleFilter": "סינון לפי כלי רכב",
+  "allVehicles": "כל הכלים",
+  "prevWeek": "שבוע קודם",
+  "nextWeek": "שבוע הבא",
+  "pickDay": "בחירת יום",
+  "now": "עכשיו",
+  "blocked": "חסום",
+  "blockRemoved": "החסימה הוסרה",
+  "removeBlock": "הסרת חסימה",
+  "emptyTitle": "אין שיעורים ביום הזה",
+  "emptyText": "הוסיפו שיעור, או חסמו את היום אם לא עובדים.",
+  "weekLessonAria": "{name} {time}",
+  "status": {
+    "cancelled": "בוטל",
+    "noShow": "היעדרות",
+    "done": "הושלם"
+  },
+  "summary": {
+    "lessons": {
+      "one": "שיעור",
+      "two": "שיעורים",
+      "other": "שיעורים"
+    },
+    "hours": "שעות נהיגה",
+    "income": "צפי הכנסה",
+    "tests": {
+      "one": "טסט אחד",
+      "two": "שני טסטים",
+      "other": "{count} טסטים"
+    }
+  },
+  "block": {
+    "endBeforeStart": "שעת הסיום צריכה להיות אחרי ההתחלה.",
+    "saved": "הזמן נחסם",
+    "wholeDay": "יום שלם",
+    "range": "טווח שעות",
+    "from": "מ־",
+    "to": "עד",
+    "reason": "סיבה (רק בשבילך)",
+    "reasonPlaceholder": "חופשה, טסט, מוסך…",
+    "submit": "חסימה"
+  }
+}

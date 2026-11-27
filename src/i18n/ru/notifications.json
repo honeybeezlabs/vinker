@@ -1,0 +1,65 @@
+{
+  "title": "Уведомления",
+  "unread": "новое",
+  "bellUnread": {
+    "one": "Уведомления: {count} новое",
+    "few": "Уведомления: {count} новых",
+    "many": "Уведомления: {count} новых",
+    "other": "Уведомления: {count} новых"
+  },
+  "empty": {
+    "title": "Пока тихо.",
+    "text": "Когда урок назначат, перенесут или отменят, это появится здесь."
+  },
+  "when": "{day} в {time}",
+  "kinds": {
+    "lesson_booked": {
+      "student": "Вам назначен урок",
+      "instructor": "{name} · новый урок",
+      "bySchool": "Автошкола назначила урок: {name}"
+    },
+    "lesson_cancelled": {
+      "student": "Урок отменён",
+      "instructor": "{name} · урок отменён",
+      "bySchool": "Автошкола отменила урок: {name}"
+    },
+    "lesson_moved": {
+      "student": "Урок перенесён",
+      "instructor": "{name} · урок перенесён",
+      "bySchool": "Автошкола перенесла урок: {name}"
+    },
+    "test_result": {
+      "pass": "Сдано! Поздравляем",
+      "other": "Результат экзамена обновлён"
+    },
+    "lesson_summary": "Итоги урока готовы",
+    "sign_request": "Документ на подпись",
+    "document_signed": {
+      "title": "{name} · {title}",
+      "body": "Подписан"
+    },
+    "message": {
+      "student": "Новое сообщение от инструктора",
+      "instructor": "{name} · новое сообщение"
+    },
+    "join_request": {
+      "title": "{name} · заявка на обучение",
+      "body": "Хочет учиться: {category}"
+    }
+  },
+  "offline": "Нет подключения к сети. Смотреть можно, а записываться на уроки — нет.",
+  "countdown": {
+    "now": "сейчас",
+    "in": "через {span}",
+    "inHoursMinutes": "через {hours} {minutes}",
+    "minutes": {
+      "other": "{count} мин"
+    },
+    "hours": {
+      "one": "{count} час",
+      "few": "{count} часа",
+      "many": "{count} часов",
+      "other": "{count} часа"
+    }
+  }
+}

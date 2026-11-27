@@ -1,0 +1,55 @@
+{
+  "title": "טסטים",
+  "bookTest": "קביעת טסט",
+  "stats": {
+    "ready": "מוכנים לטסט",
+    "month": "נבחנים ב{month}",
+    "passRate": "אחוז מעבר"
+  },
+  "tabs": {
+    "ready": "מי מוכן לטסט",
+    "list": "רשימת הטסטים"
+  },
+  "ready": {
+    "title": "מוכנים",
+    "testOn": "טסט ב־{date}, {time}",
+    "notBooked": "כל הדרישות הושלמו · עוד לא נקבע טסט",
+    "booked": "נקבע",
+    "emptyTitle": "עוד אין תלמידים פעילים.",
+    "emptyText": "כשיתווספו תלמידים, יופיע כאן מי עומד בכל הדרישות לטסט."
+  },
+  "onTheWay": "בדרך",
+  "export": "ייצוא",
+  "progressLine": "{done}/{target} שיעורים",
+  "missing": {
+    "one": "חסרה אחת",
+    "other": "חסרות {count}"
+  },
+  "short": {
+    "form": "טופס",
+    "eye": "ראייה",
+    "theory": "תיאוריה",
+    "lessons": "שיעורים",
+    "internal": "פנימי",
+    "fee": "אגרה",
+    "grade": "ותק"
+  },
+  "list": {
+    "awaiting": "ממתינים לתוצאה",
+    "enterResult": "עדכון תוצאה",
+    "upcoming": "בקרוב",
+    "results": "תוצאות",
+    "emptyTitle": "עוד לא נקבעו מבחנים.",
+    "emptyText": "מבחן פנימי וטסט נקבעים ביומן כמו שיעור, ואחריהם מעדכנים כאן תוצאה."
+  },
+  "csv": {
+    "name": "שם",
+    "category": "דרגה",
+    "lessons": "שיעורים",
+    "target": "יעד",
+    "ready": "מוכנות",
+    "nextTest": "טסט קרוב",
+    "notRequired": "לא נדרש",
+    "filename": "דוח-דרישות-לטסט"
+  }
+}

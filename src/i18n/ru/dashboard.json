@@ -1,0 +1,29 @@
+{
+  "greeting": "{greeting}, {name}",
+  "cockpit": "Приборная панель",
+  "nextLesson": "Следующий урок",
+  "noUpcoming": "Ближайших уроков нет",
+  "addLesson": "Урок",
+  "ringLessons": "уроки сегодня",
+  "ringFree": "свободный день",
+  "statToday": "Сегодня",
+  "statWeek": "За неделю",
+  "statStudents": "Ученики",
+  "attentionLabel": "Требует внимания",
+  "attentionTitle": "Нужно разобраться",
+  "todayTitle": "Сегодня",
+  "calendar": "Календарь",
+  "quietTitle": "Спокойный день.",
+  "quietText": "Сегодня уроков нет. Можно добавить урок или закрыть день в календаре.",
+  "remindersTitle": "Напоминания на завтра",
+  "remindersText": "{lessons} · сообщение в WhatsApp готово для каждого",
+  "laterThisWeek": "Дальше на этой неделе",
+  "noStudents": "Учеников пока нет. Добавьте ученика и отправьте ему ссылку-приглашение.",
+  "reminders": {
+    "message": "Привет, {name}! Напоминание. {kind}: завтра в {time}. До встречи! {sender}",
+    "messagePickup": "Привет, {name}! Напоминание. {kind}: завтра в {time}, место встречи — {place}. До встречи! {sender}",
+    "hint": "Нажатие откроет WhatsApp с готовым сообщением. Останется только отправить.",
+    "opened": "Открыто",
+    "noPhone": "Нет телефона"
+  }
+}

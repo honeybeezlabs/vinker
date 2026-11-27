@@ -1,0 +1,13 @@
+{
+  "to": "תרגום ל{lang}",
+  "web": "תרגום ל{lang} ב־Google Translate",
+  "webHint": "נפתח ב־Google Translate בלשונית חדשה",
+  "working": "בתרגום",
+  "downloading": "הורדת השפה למכשיר · {pct}%",
+  "label": "תרגום",
+  "onDevice": "תורגם במכשיר, הטקסט לא נשלח לשום מקום",
+  "showOriginal": "הצגת המקור",
+  "showTranslation": "הצגת התרגום",
+  "unavailable": "אי אפשר לתרגם במכשיר הזה.",
+  "openWeb": "פתיחה ב־Google Translate"
+}

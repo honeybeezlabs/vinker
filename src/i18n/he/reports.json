@@ -1,0 +1,28 @@
+{
+  "title": "דוחות",
+  "prevMonth": "חודש קודם",
+  "nextMonth": "חודש הבא",
+  "income": "הכנסות",
+  "lessons": "שיעורים",
+  "barsAria": "שיעורים לפי יום, {count} בסך הכול",
+  "dayLessons": { "one": "{day} בחודש · שיעור אחד", "two": "{day} בחודש · שני שיעורים", "other": "{day} בחודש · {count} שיעורים" },
+  "charged": "חויב על שיעורים",
+  "profit": "אחרי הוצאות כלי רכב",
+  "planned": "עוד מתוכננים",
+  "newStudents": "תלמידים חדשים",
+  "testsPass": "טסטים שעברו",
+  "testsFail": "טסטים שנכשלו",
+  "testsPlanned": "טסטים מתוכננים",
+  "noShows": "היעדרויות",
+  "cancelled": "ביטולים",
+  "discounts": "הנחות",
+  "vehicleCosts": "הוצאות כלי רכב",
+  "byMethod": "איך שילמו",
+  "export": "ייצוא שיעורי החודש לאקסל",
+  "csv": {
+    "file": "שיעורים-{month}",
+    "date": "תאריך", "time": "שעה", "student": "תלמיד", "kind": "סוג", "vehicle": "כלי רכב", "status": "מצב", "price": "מחיר", "result": "תוצאה",
+    "statusCancelled": "בוטל", "statusNoShow": "היעדרות", "statusHeld": "התקיים/מתוכנן",
+    "pass": "הצלחה", "fail": "כישלון"
+  }
+}

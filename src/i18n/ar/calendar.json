@@ -1,0 +1,54 @@
+{
+  "title": "التقويم",
+  "blockTime": "حجب وقت",
+  "newLesson": "درس جديد",
+  "modeDay": "يوم",
+  "modeWeek": "أسبوع",
+  "vehicleFilter": "تصفية حسب المركبة",
+  "allVehicles": "كل المركبات",
+  "prevWeek": "الأسبوع السابق",
+  "nextWeek": "الأسبوع التالي",
+  "pickDay": "اختيار اليوم",
+  "now": "الآن",
+  "blocked": "محجوب",
+  "blockRemoved": "أُلغي الحجب",
+  "removeBlock": "إلغاء الحجب",
+  "emptyTitle": "لا دروس في هذا اليوم",
+  "emptyText": "أضِف درسًا، أو احجب اليوم إن لم تكن تعمل.",
+  "weekLessonAria": "{name} {time}",
+  "status": {
+    "cancelled": "أُلغي",
+    "noShow": "تغيّب",
+    "done": "تمّ"
+  },
+  "summary": {
+    "lessons": {
+      "zero": "دروس",
+      "one": "درس",
+      "two": "درسان",
+      "few": "دروس",
+      "many": "درسًا",
+      "other": "درس"
+    },
+    "hours": "ساعات التدريب",
+    "income": "الدخل المتوقع",
+    "tests": {
+      "one": "امتحان واحد",
+      "two": "امتحانان",
+      "few": "{count} امتحانات",
+      "many": "{count} امتحانًا",
+      "other": "{count} امتحان"
+    }
+  },
+  "block": {
+    "endBeforeStart": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+    "saved": "تم حجب الوقت",
+    "wholeDay": "يوم كامل",
+    "range": "نطاق ساعات",
+    "from": "من",
+    "to": "حتى",
+    "reason": "السبب (لك فقط)",
+    "reasonPlaceholder": "إجازة، امتحان، كراج…",
+    "submit": "حجب"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "greeting": "{greeting}, {name}",
+  "cockpit": "לוח המחוונים",
+  "nextLesson": "השיעור הבא",
+  "noUpcoming": "אין שיעורים קרובים",
+  "addLesson": "שיעור",
+  "ringLessons": "שיעורים היום",
+  "ringFree": "יום פנוי",
+  "statToday": "היום",
+  "statWeek": "השבוע",
+  "statStudents": "תלמידים",
+  "attentionLabel": "דורש תשומת לב",
+  "attentionTitle": "דורש טיפול",
+  "todayTitle": "היום",
+  "calendar": "יומן",
+  "quietTitle": "יום שקט.",
+  "quietText": "אין שיעורים היום. אפשר להוסיף שיעור, או לחסום את היום ביומן.",
+  "remindersTitle": "תזכורות למחר",
+  "remindersText": "{lessons} · הודעת וואטסאפ מוכנה לכל אחד",
+  "laterThisWeek": "בהמשך השבוע",
+  "noStudents": "עוד אין תלמידים. מוסיפים ושולחים קישור הזמנה.",
+  "reminders": {
+    "message": "היי {name}, תזכורת: {kind} מחר בשעה {time}. נתראה! {sender}",
+    "messagePickup": "היי {name}, תזכורת: {kind} מחר בשעה {time}, איסוף מ{place}. נתראה! {sender}",
+    "hint": "לחיצה פותחת וואטסאפ עם ההודעה מוכנה. נשאר רק לשלוח.",
+    "opened": "נפתח",
+    "noPhone": "אין טלפון"
+  }
+}

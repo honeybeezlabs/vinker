@@ -1,0 +1,35 @@
+{
+  "title": "כספים",
+  "recordPayment": "רישום תשלום",
+  "summary": { "incomeMonth": "נכנס החודש", "owedToMe": "חייבים לי", "prepaid": "שולם מראש" },
+  "tabs": { "balances": "יתרות", "ledger": "תנועות" },
+  "sections": { "debts": "חובות", "prepaid": "שולם מראש", "even": "מאוזנים" },
+  "remindWhatsapp": "תזכורת בוואטסאפ",
+  "paid": "שולם",
+  "paidAmount": "שולם {amount}",
+  "nudge": "היי {name}, נשארה יתרה של {amount} על שיעורי הנהיגה. אפשר להעביר בביט או במזומן בשיעור הבא. תודה!",
+  "export": "ייצוא לאקסל",
+  "empty": {
+    "title": "עוד אין תנועות.",
+    "balancesText": "קובעים מחיר לשיעור בהגדרות, והחיוב נספר לבד מכל שיעור שהתקיים.",
+    "ledgerText": "כל תשלום שנרשם יופיע כאן."
+  },
+  "csv": {
+    "file": "תנועות-{date}",
+    "date": "תאריך", "name": "שם", "kind": "סוג", "amount": "סכום", "method": "אמצעי", "title": "על מה"
+  },
+  "sheet": {
+    "title": "רישום כספי",
+    "who": "עם מי",
+    "pick": "בחירה מהרשימה",
+    "amount": "סכום",
+    "method": "אמצעי תשלום",
+    "what": "על מה (לא חובה)",
+    "whatPlaceholder": { "payment": "10 שיעורים", "charge": "שימוש בכלי הרכב לטסט", "discount": "הנחת חבילה" },
+    "date": "תאריך",
+    "submit": "רישום",
+    "needWho": "צריך לבחור עם מי.",
+    "needAmount": "צריך סכום גדול מאפס.",
+    "saved": "{kind} של {amount} נרשם"
+  }
+}

@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/heebo';
+
+@theme {
+  --font-sans: 'Rubik Variable', 'Heebo Variable', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+
+  /* Light content on a cool grey ground. No beige. */
+  --color-paper: #f3f4f6;
+  --color-paper-2: #e9ebef;
+  --color-surface: #ffffff;
+  --color-ink: #0b0d12;
+  --color-ink-2: #39404d;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-line-2: #cfd3da;
+
+  /* "Go": a traffic-light green for done, passed, paid. */
+  --color-brand: #12a150;
+  --color-brand-700: #0c7f3e;
+  --color-brand-900: #07512a;
+  --color-brand-100: #d2f4df;
+  --color-brand-50: #ecfbf2;
+
+  /* The cockpit: deep instrument black for the panels that matter. */
+  --color-asphalt: #0f1218;
+  --color-asphalt-2: #1b212b;
+  /* The learner plate: the one warm accent, used for selection and the primary call. */
+  --color-plate: #ffd43b;
+  --color-plate-2: #f5c211;
+  --color-amber: #f79009;
+  --color-amber-100: #fef0c7;
+  --color-danger: #e5383b;
+  --color-danger-100: #fde4e4;
+  --color-info: #2f6bff;
+  --color-info-100: #e2ebff;
+
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+
+  --shadow-card: 0 1px 2px rgb(11 13 18 / 0.04), 0 4px 14px -6px rgb(11 13 18 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(11 13 18 / 0.05), 0 16px 32px -12px rgb(11 13 18 / 0.18);
+  --shadow-float: 0 12px 28px -10px rgb(11 13 18 / 0.45), 0 2px 6px -2px rgb(11 13 18 / 0.25);
+  --shadow-ink: 0 22px 44px -18px rgb(11 13 18 / 0.6);
+  --shadow-dock: 0 18px 40px -12px rgb(11 13 18 / 0.5);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    --dur-fast: 150ms;
+    --dur: 240ms;
+    --dur-slow: 560ms;
+  }
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum';
+    background: var(--color-paper);
+    color: var(--color-ink);
+    height: 100%;
+    overscroll-behavior-y: none;
+  }
+  body {
+    min-height: 100%;
+    margin: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* On a laptop the app sits as a phone-wide column on asphalt; on a phone it is the whole screen. */
+  @media (min-width: 640px) {
+    html { background: var(--color-asphalt); }
+    body { display: flex; justify-content: center; align-items: stretch; min-height: 100vh; }
+    #app {
+      width: 100%; max-width: 30rem; min-height: 100vh; background: var(--color-paper);
+      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 40px 90px rgb(0 0 0 / 0.45);
+      position: relative; overflow-x: hidden;
+    }
+    #app .fixed { position: absolute; }
+  }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input[type='time']::-webkit-calendar-picker-indicator { display: none; }
+  ::selection { background: var(--color-brand-100); }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; border-radius: 0.5rem; }
+}
+
+@layer components {
+  .screen {
+    padding-inline: 1.25rem;
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    max-width: 32rem;
+    margin-inline: auto;
+    min-height: 100dvh;
+  }
+  .screen--bare { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+
+  .display { font-size: 2.125rem; line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; }
+  .h1 { font-size: 1.75rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+  .h2 { font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+  .eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; color: var(--color-muted); }
+  /* Two lines, then an ellipsis: titles wrap instead of being cut mid-word. */
+  .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 0 0 1px var(--color-line), var(--shadow-card);
+  }
+  /* A night sky for the login, invite and booked screens. */
+  .night { background: radial-gradient(130% 90% at 85% 0%, #222a37 0%, var(--color-asphalt) 55%, #090b10 100%); color: #fff; }
+  /* The instrument panel: dark, faintly lit from above. */
+  .cockpit {
+    background: radial-gradient(120% 80% at 50% 0%, var(--color-asphalt-2) 0%, var(--color-asphalt) 62%);
+    color: #fff; border-radius: 1.75rem; box-shadow: var(--shadow-ink);
+    position: relative; overflow: hidden;
+  }
+  .cockpit::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+  .card-press { transition: transform var(--dur) var(--ease-out-soft), box-shadow var(--dur) var(--ease-out-soft); }
+  .card-press:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--color-line), var(--shadow-lift); }
+  .card-press:active { transform: scale(0.985); }
+
+  /* The lane line: the brand's rule. A dashed yellow stroke on asphalt, a dashed ink one on paper. */
+  .lane { height: 2px; background: repeating-linear-gradient(90deg, var(--color-plate) 0 14px, transparent 14px 26px); opacity: 0.9; }
+  .lane-paper { height: 2px; background: repeating-linear-gradient(90deg, var(--color-line-2) 0 10px, transparent 10px 18px); }
+  .asphalt { background: var(--color-asphalt); color: #fff; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 3rem; padding-inline: 1.25rem; border-radius: 999px;
+    font-weight: 700; font-size: 1rem; line-height: 1;
+    transition: transform var(--dur-fast) var(--ease-out-soft), background-color var(--dur-fast), opacity var(--dur-fast), box-shadow var(--dur);
+    user-select: none; cursor: pointer; white-space: nowrap; position: relative; overflow: hidden;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--color-ink); color: #fff; box-shadow: var(--shadow-float); }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
+    pointer-events: none;
+  }
+  .btn-primary:hover { background: #1f2430; transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-plate { background: var(--color-plate); color: var(--color-ink); box-shadow: 0 10px 24px -10px rgb(245 194 17 / 0.75), inset 0 -2px 0 rgb(11 13 18 / 0.08); }
+  .btn-plate:hover { background: var(--color-plate-2); transform: translateY(-1px); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-line), 0 1px 2px rgb(11 13 18 / 0.05); }
+  .btn-secondary:hover { background: var(--color-paper); }
+  .btn-ghost { background: transparent; color: var(--color-ink-2); }
+  .btn-ghost:hover { background: var(--color-paper-2); }
+  .btn-danger { background: var(--color-danger-100); color: var(--color-danger); }
+  .btn-block { width: 100%; }
+  .btn-lg { min-height: 3.5rem; font-size: 1.0625rem; }
+  .btn-sm { min-height: 2.25rem; padding-inline: 0.875rem; font-size: 0.875rem; }
+  .btn-icon { width: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: 999px; }
+
+  /* min-width 0: an input's intrinsic width must never widen the grid it sits in. */
+  .field { display: grid; gap: 0.375rem; min-width: 0; }
+  .field-label { font-size: 0.875rem; font-weight: 700; color: var(--color-ink-2); }
+  .input {
+    width: 100%; min-width: 0; min-height: 3rem; padding-inline: 1rem;
+    background: var(--color-surface); border: 1.5px solid var(--color-line);
+    border-radius: 0.875rem; font-size: 1rem;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+  }
+  .input:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 4px rgb(11 13 18 / 0.08); }
+  select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 0.85rem center; padding-inline-end: 2.25rem; }
+  [dir='ltr'] select.input { background-position: right 0.85rem center; }
+  .input[aria-invalid='true'] { border-color: var(--color-danger); }
+  .input-ltr { direction: ltr; text-align: start; }
+  .field-hint { font-size: 0.8125rem; color: var(--color-muted); }
+  .field-error { font-size: 0.8125rem; color: var(--color-danger); }
+
+  /* Time chips. Selected goes plate yellow: the learner's colour, the only warm accent on the page. */
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
+    min-height: 2.875rem; padding-inline: 0.75rem; border-radius: 0.875rem;
+    background: var(--color-surface); border: 1.5px solid var(--color-line);
+    font-weight: 700; font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 2px rgb(11 13 18 / 0.04);
+    transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--color-line-2); transform: translateY(-1px); }
+  .chip:active { transform: scale(0.94); }
+  .chip[aria-pressed='true'] {
+    background: var(--color-plate); border-color: var(--color-plate-2); color: var(--color-ink);
+    box-shadow: 0 8px 18px -8px rgb(245 194 17 / 0.85); transform: scale(1.03);
+  }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; white-space: nowrap;
+    font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.625rem; border-radius: 999px; line-height: 1.2;
+  }
+  .tag-info { background: var(--color-info-100); color: var(--color-info); }
+  .tag-brand { background: var(--color-brand-100); color: var(--color-brand-700); }
+  .tag-amber { background: var(--color-amber-100); color: #93520a; }
+  .tag-muted { background: var(--color-paper-2); color: var(--color-muted); }
+  .tag-danger { background: var(--color-danger-100); color: var(--color-danger); }
+  .tag-plate { background: var(--color-plate); color: var(--color-ink); }
+
+  .row {
+    display: flex; align-items: center; gap: 0.875rem;
+    min-height: 3.5rem; padding: 0.75rem 1rem;
+    transition: background-color var(--dur-fast);
+  }
+  .row + .row { border-top: 1px solid var(--color-line); }
+  a.row:hover, button.row:hover { background: var(--color-paper); }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-paper-2) 25%, #f6f7f9 50%, var(--color-paper-2) 75%);
+    background-size: 200% 100%; border-radius: 0.75rem;
+    animation: shimmer 1.4s infinite linear;
+  }
+
+  /* Entrances: 12px over 560ms, staggered 60ms. */
+  .fade-up { animation: fade-up var(--dur-slow) var(--ease-out-soft) both; }
+  .fade-up-2 { animation: fade-up var(--dur-slow) var(--ease-out-soft) 60ms both; }
+  .fade-up-3 { animation: fade-up var(--dur-slow) var(--ease-out-soft) 120ms both; }
+  .fade-up-4 { animation: fade-up var(--dur-slow) var(--ease-out-soft) 180ms both; }
+  .stagger > * { animation: fade-up var(--dur-slow) var(--ease-out-soft) both; }
+  .stagger > :nth-child(1) { animation-delay: 0ms; }
+  .stagger > :nth-child(2) { animation-delay: 50ms; }
+  .stagger > :nth-child(3) { animation-delay: 100ms; }
+  .stagger > :nth-child(4) { animation-delay: 150ms; }
+  .stagger > :nth-child(5) { animation-delay: 200ms; }
+  .stagger > :nth-child(6) { animation-delay: 250ms; }
+  .stagger > :nth-child(n + 7) { animation-delay: 300ms; }
+  .pop { animation: pop 480ms var(--ease-spring) both; }
+}
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes lane-roll { to { background-position: -40px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .fade-up-2, .fade-up-3, .fade-up-4, .stagger > *, .pop, .skeleton { animation: none; }
+  .btn, .chip, .card-press, .row, .input { transition: none; }
+}
+
+/* Arrows drawn for right-to-left (ChevronLeft = forward, ChevronRight = back) point the
+   other way when the app runs left-to-right (Russian). Put `dir-icon` on every directional icon. */
+[dir='ltr'] .dir-icon { transform: scaleX(-1); }
