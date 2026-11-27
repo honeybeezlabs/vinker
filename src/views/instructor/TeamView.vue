@@ -188,7 +188,7 @@ async function openDiary(m: TeamMember, lessonId?: string) {
                 :aria-label="t('team.day.lessonAria', { time: formatTime(l.starts_at), student: l.student_name, name: lane.member.full_name })"
                 @click="openDiary(lane.member, l.lesson_id)"
               >
-                <span class="num w-[4.5rem] shrink-0 text-sm font-bold leading-tight" dir="ltr" style="text-align: start">{{ timeRange(formatTime(l.starts_at), formatTime(l.ends_at)) }}</span>
+                <span class="num w-14 shrink-0 leading-tight" :aria-label="timeRange(formatTime(l.starts_at), formatTime(l.ends_at))"><span class="block font-bold">{{ formatTime(l.starts_at) }}</span><span class="block text-xs text-muted">{{ formatTime(l.ends_at) }}</span></span>
                 <span class="h-8 w-1 shrink-0 rounded-full" :class="isNow(l) ? 'bg-plate' : l.kind === 'test' ? 'bg-ink' : 'bg-brand-100'" />
                 <span class="min-w-0 flex-1">
                   <span class="clamp-2 font-bold leading-tight">{{ l.student_name }}</span>

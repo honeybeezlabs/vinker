@@ -1,82 +1,154 @@
-# וינקר — Winker
+<div align="center">
 
-Scheduling for Israeli driving instructors and their students, for every licence class (car, motorcycle A2/A1/A, truck, bus, tractor). A mobile-first PWA on Vue 3 + Supabase, in Hebrew, Arabic and Russian. (The repo and internal identifiers still say `hege`, the working name.)
+<img src="public/pwa-192.png" width="96" alt="Winker logo: a dashboard's pair of turn indicators" />
+
+# וינקר · Winker
+
+**לימוד נהיגה, בלי פקקים.** · *Driving lessons, no traffic jams.*
+
+The app Israeli driving instructors run their whole business on, and their students book, practise and stay on track with.
+Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, Arabic and Russian.
+
+[Screenshots](#screenshots) · [Features](#features) · [Run it locally](#run-it-locally) · [Quality](#quality) · [Deploy](#deploy)
+
+<br />
+
+<img src="docs/screenshots/01-splash.jpg" width="190" alt="Opening screen" />&nbsp;
+<img src="docs/screenshots/03-dashboard.jpg" width="190" alt="Instructor dashboard" />&nbsp;
+<img src="docs/screenshots/06-student-file.jpg" width="190" alt="Student file" />&nbsp;
+<img src="docs/screenshots/09-join-page.jpg" width="190" alt="Public join page" />
+
+</div>
+
+<div dir="rtl">
+
+**בעברית בקצרה:** וינקר היא אפליקציה למורי נהיגה ולתלמידים שלהם, לכל דרגות הרישיון. המורה מנהל יומן, תלמידים, דרישות לטסט, כלי רכב, כסף, מסמכים חתומים וצוות מורים. התלמיד קובע שיעורים לבד, מתרגל תיאוריה מהמאגר הרשמי ורואה את ההתקדמות שלו. בעברית, בערבית וברוסית.
+
+</div>
+
+---
+
+## Screenshots
+
+**The instructor's day**
+
+| Today | Diary | Students | Student file |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/03-dashboard.jpg" width="200" alt="Dashboard" /> | <img src="docs/screenshots/04-diary.jpg" width="200" alt="Diary day view with summary" /> | <img src="docs/screenshots/05-students.jpg" width="200" alt="Student roster with progress lanes" /> | <img src="docs/screenshots/06-student-file.jpg" width="200" alt="Student file cockpit" /> |
+| First steps, next lesson, what needs attention | Day summary, the road timeline, blocked time | Progress lanes, filters, join requests | Gauge, next lesson, balance, one-tap actions |
+
+| Ready for the test | Team day | Sign in |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/07-readiness.jpg" width="200" alt="Pre-test requirements" /> | <img src="docs/screenshots/08-team-day.jpg" width="200" alt="Team day for a school owner" /> | <img src="docs/screenshots/02-sign-in.jpg" width="200" alt="Sign in" /> |
+| Requirements, licence grades, age gate, theory | The owner's school at a glance | Every licence class on the opening board |
+
+**The student's side**
+
+| Home | Booking | Theory |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/10-student-home.jpg" width="200" alt="Student home" /> | <img src="docs/screenshots/11-booking.jpg" width="200" alt="Booking a lesson" /> | <img src="docs/screenshots/12-theory.jpg" width="200" alt="Theory practice" /> |
+| Next lesson as a ticket, the road to the test | Only real free slots, nearest one first | The Ministry's official question bank |
+
+**Public join page, three languages**
+
+| עברית | Русский | العربية |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/09-join-page.jpg" width="200" alt="Join page in Hebrew" /> | <img src="docs/screenshots/13-join-page-ru.jpg" width="200" alt="Join page in Russian" /> | <img src="docs/screenshots/14-join-page-ar.jpg" width="200" alt="Join page in Arabic" /> |
+
+---
+
+## Features
+
+**For the instructor**
+- **Diary**: day road and week grid, lesson kinds (lesson, double, test prep, internal test, test), weekly series, blocked time, a vehicle per lesson, pick-up point, and a day summary (lessons, hours, expected income).
+- **Students**: full file with photo, spoken language and restrictions; private notes; learning goals; lesson summaries; import a whole list by pasting from Excel or Google Sheets.
+- **Every licence class**: 12 classes, licences already held, reduced minimums and seniority rules from the Ministry's data, moving a student to the next grade, and vehicles that must match the class.
+- **Ready for the test**: requirements (green form, eye test, theory, lessons, internal test, fee, grade), the official age gate, a "who is ready" report and CSV export.
+- **Vehicles**: plate lookup from data.gov.il, papers with expiry warnings, odometer and service book.
+- **Money**: price per lesson, payments, discounts, balances, debts, a monthly report and CSV export.
+- **One-tap messages**: payment request, lesson reminder, summary, running late, good luck. Written in the student's language, editable, sent in the app and/or WhatsApp. Automatic reminders X hours before each lesson.
+- **Documents and signatures**: end-to-end encrypted files (the server holds ciphertext only) and remote signatures that keep the exact text and its hash.
+- **Voice assistant**: "who's next?", "how many lessons today?", "call Noa".
+- **A public join page**: a personal link and a QR sticker for the car; requests land on the roster.
+
+**For a driving school**
+- Partners who share vehicles, and employed instructors whose diary, students and money the owner runs from a team switch.
+- A team day across instructors, moving students between them, and a rule that one vehicle is never in two lessons at once.
+
+**For the student**
+- Book, move and cancel within the instructor's rules; the next lesson as a ticket; progress toward the test.
+- Theory practice and a 30-question mock exam on the official bank, read aloud, offline.
+- Messages with the instructor and a translate button; sign documents on the phone.
+
+**Everywhere**
+- Hebrew, Arabic and Russian, right-to-left and left-to-right, every screen checked at 360, 390 and 430px.
+- Installable PWA, offline banner, reduced-motion support, push notifications once VAPID keys are set.
+
+## Tech
+
+| | |
+|---|---|
+| App | Vue 3 + TypeScript, Vite, Tailwind 4, Pinia, Vue Router, `vite-plugin-pwa`, Lucide icons |
+| Backend | Supabase: Postgres with row-level security on every table, SECURITY DEFINER RPCs that own the rules, Realtime, Storage, pg_cron, one Edge Function (`send-outbox`) |
+| Open data | data.gov.il: licence rules, vehicle registries, the theory question bank in three languages |
+| Tests | pgTAP, Vitest, Playwright, and a layout audit that checks every screen in three languages and three widths |
+
+The database owns the rules: double booking, notice periods, limits, vehicle overlap and who may see what are enforced in Postgres, not only in the UI.
 
 ## Run it locally
 
 ```bash
 npm install
-npx supabase start          # local Postgres, Auth, Realtime (needs Docker)
-npx supabase db reset       # applies the migration and the demo seed
-cp .env.example .env.local  # paste the anon key printed by `npx supabase status`
-npm run dev                 # http://localhost:5173
+npx supabase start -x imgproxy,studio,edge-runtime,logflare,vector,supavisor   # needs Docker
+npx supabase db reset          # migrations + demo seed
+cp .env.example .env.local     # paste the anon key from `npx supabase status`
+npm run dev                    # http://localhost:5173
 ```
 
-Demo accounts (password `Hege-demo-2026!`):
+Demo accounts (password `Hege-demo-2026!`, local only):
 
-| Account | Who | What you see |
-|---|---|---|
-| `dana@hege.test` | Instructor, three vehicles | The whole desk: diary, students, tests, vehicles, money, reports |
-| `noa@hege.test` | Student, 28 lessons done | Ready for the test, test booked in five days, summaries from the instructor |
-| `omer@hege.test` | Student, just started | Owes money, theory still missing |
-| `itai@hege.test` | Student, mid-course, manual car | Paid for a block up front, so a credit balance |
-| `avi@hege.test` | Motorcycle instructor in Dana's school | Gal (A1, already holds A2, so the minimum is 8), the shared Kia tomorrow |
-| `gal@hege.test` | Student, A1 | Theory practice in the motorcycle bank |
+| Account | Who |
+|---|---|
+| `dana@hege.test` | Instructor and school owner. Diary, students, vehicles, money; the team switch runs Avi's diary |
+| `avi@hege.test` | Motorcycle instructor employed by Dana |
+| `noa@hege.test` | Student, ready for the test, test booked |
+| `omer@hege.test` | Student who just started and owes money |
+| `itai@hege.test` | Student, manual car, paid ahead |
+| `gal@hege.test` | Motorcycle student (A1, already holds A2) |
 
-Avi is Dana's **employee**: signed in as Dana, use the team switch to run Avi's diary; signed in as Avi, see it as the employed instructor.
+Public pages: `/t/dana-levi` (join page), `/join/demo-invite-yael-token` (student invite), `/school/demo-employee-invite` (employee invite).
 
-Dana owns the school "בית הספר לנהיגה לוי"; the instructor invite is `/school/demo-school-invite`. Omer has a health declaration waiting for his signature; Noa signed her service agreement.
-
-The invite link for the not-yet-joined motorcycle student is `/join/demo-invite-yael-token`.
-
-## What it does
-
-- **Diary**: day road and week grid, lesson kinds (lesson, double, test prep, internal test, licence test), weekly series, vehicle per lesson, pick-up point, vehicle filter.
-- **Students**: full file (ID number, birth date, address, licence category, transmission, status, own price and lesson target), private notes timeline, learning goals, lesson summaries.
-- **Tests**: the pre-test requirements report ("who is ready"), test list, results, pass rate, CSV export.
-- **Vehicles**: plate, papers with expiry warnings, odometer, service book, the week's lessons per vehicle.
-- **Money**: price per lesson, payments/charges/discounts, balance per student, debts with a WhatsApp nudge, monthly report, CSV export. No invoices or card processing.
-- **Alerts and notifications**: papers about to expire, results to enter, students ready with no test booked, debts, birthdays; an in-app feed when the other side books, moves or cancels; WhatsApp reminders for tomorrow.
-- **Student app**: book (single or double, with pick-up), progress toward the test, requirements, goals, summaries, rating, balance.
-- **Every licence class**: 12 classes; licences already held, reduced minimums and seniority preconditions from the Ministry's rules; moving a student to the next grade; vehicles must match the class; a curriculum per vehicle type.
-- **Driving school**: several instructors, shared vehicles, a vehicle board, and a database rule that one vehicle is never in two lessons at once.
-- **Documents and signatures**: files are end-to-end encrypted. A file key (AES-256-GCM) is wrapped for exactly two public keys, the student's and their instructor's; private keys are made in the browser and stay on the device, with a one-time paper recovery code for a new device. The server holds only ciphertext, wrapped keys and a backup that is useless without the code. Remote signatures store the exact text, its SHA-256 and the drawn signature.
-- **Theory**: the Ministry's official question bank (he/ar/ru, `public/theory/`, refreshed by `node scripts/sync-theory.mjs`), practice and a 30-question mock exam, read-aloud, offline; the instructor sees the results.
-- **Student profile and messages**: photo (private `avatars` bucket, resized in the browser), spoken language, restrictions ("automatic only" warns when a manual vehicle is booked); an instructor ↔ student chat, live, with a notification per message. A "translate" action on messages and lesson summaries uses the browser's on-device Translator API (Chrome desktop) or, elsewhere, opens Google Translate's free page; text leaves the device only on that tap.
-- **Voice assistant** for the instructor (Web Speech): next lesson, today's count, a student's next lesson, call, pinned notes.
-- **Languages**: Hebrew, Arabic, Russian (LTR). Strings live in `src/i18n/<locale>/<namespace>.json`; `tests/unit/i18n.spec.ts` fails when a key is missing.
-
-- **Pilot**: a first-steps card and one-tap sample data for a new instructor; student import from Excel/CSV; a public join page per instructor (`/t/<slug>`, with a QR sticker) and join requests on the roster; in-app feedback and error reports; privacy and terms drafts with consent at sign-up; data export and deletion requests.
-
-- **One-tap messages**: payment request, lesson reminder, lesson summary, running late, good luck: generated in the student's language, editable, sent in the app and/or WhatsApp. Automatic reminders X hours before each lesson (pg_cron every 5 minutes, students in the app).
-- **Team**: a school owner employs instructors and runs their diaries, students and money from a team switch, with a team day view and moving students between instructors. Employed instructors cannot change the prices the school sets. Partners (the other role) stay independent.
-
-## Checks
+## Quality
 
 ```bash
-npm run typecheck && npm run lint && npm run build
-npm run test:unit    # Vitest
-npm run test:db      # pgTAP: booking, school layer, platform, profile + messages (supabase test db)
-npm run test:e2e     # Playwright, runs against the local stack (reset the seed first: the document-key test needs accounts with no keys yet)
-npm run screens      # screenshots + the layout audit (every screen, he/ar/ru, 360/390/430 → /tmp/hege-audit.json)
+npm run preflight              # typecheck, lint, unit tests, build, bundle secret check
+npm run test:db                # pgTAP (security, booking, schools, team, documents, pilot…)
+npm run test:e2e               # Playwright against the local stack (reset the seed first)
+npm run screens                # screenshots + the three-language layout audit
 ```
 
-## Deploying
+At the time of writing: 344 database tests, 201 unit tests, 30 end-to-end tests, and 0 layout findings across every screen in Hebrew, Arabic and Russian at 360, 390 and 430px.
 
-The full runbook is `DEPLOY.md` (Supabase project, auth settings, static hosting with security headers, smoke test, owner queries for feedback and errors). The short version:
+## Deploy
 
-1. Create a Supabase project, `npx supabase link`, `npx supabase db push`.
-2. In Auth settings enable email confirmations and set the site URL to the app's origin.
-3. Build with `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` and host `dist/` on any static host over HTTPS (required for install prompts).
+[`DEPLOY.md`](DEPLOY.md) is the step-by-step runbook: Supabase project, auth and SMTP, static hosting with security headers and a CSP, a smoke test, and the queries for feedback, errors and deletion requests. The service-role key never reaches the app; `npm run check:bundle` fails the build if it does.
 
-The service role key is never used by the app.
+Not yet connected: an SMS provider (the seam is `supabase/functions/send-outbox/sms.ts`) and VAPID keys for push.
 
-### Turning on push and SMS (not done yet)
+## Project layout
 
-1. VAPID keys, once: `npx web-push generate-vapid-keys` (never commit them).
-2. App: `VITE_VAPID_PUBLIC_KEY=<public>` in the build env. Until then the settings card says push is not configured.
-3. Function secrets: `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:… APP_URL=https://…`, then `supabase functions deploy send-outbox`.
-4. Run it every minute with `pg_cron` + `pg_net` (a POST to `/functions/v1/send-outbox` with the service role key from Vault).
-5. SMS: implement `SmsProvider` in `supabase/functions/send-outbox/sms.ts`. Until then SMS rows are marked `skipped`.
+```
+src/
+  views/          instructor, student, auth, public and legal screens
+  components/     ui kit, calendar, platform (documents, theory, voice), pilot, team, quick messages
+  lib/            data access, crypto, i18n helpers, templates
+  i18n/           he / ar / ru strings, one file per area
+supabase/
+  migrations/     schema, rules and RPCs, in order
+  tests/          pgTAP
+  functions/      send-outbox (push / SMS)
+e2e/              Playwright tests
+scripts/          layout audit, screenshots, data.gov.il sync, deploy helpers
+```
 
-See `IMPLEMENTATION_PLAN.md` for the architecture and scope.
+More: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) for the architecture and the decisions behind it.
