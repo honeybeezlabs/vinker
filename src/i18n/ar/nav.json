@@ -3,5 +3,11 @@
   "calendar": "التقويم",
   "students": "الطلاب",
   "tests": "الامتحانات",
-  "more": "المزيد"
+  "more": "المزيد",
+  "drive": {
+    "waze": "الملاحة في Waze",
+    "maps": "Google Maps",
+    "short": "ملاحة",
+    "aria": "الملاحة إلى نقطة الالتقاء: {place}"
+  }
 }

@@ -16,6 +16,7 @@ import OpeningScene from '@/components/ui/OpeningScene.vue'
 import TextField from '@/components/ui/TextField.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 import CaptchaBox from '@/components/auth/CaptchaBox.vue'
+import GoogleButton from '@/components/auth/GoogleButton.vue'
 import { captchaOn } from '@/lib/captcha'
 
 const auth = useAuthStore()
@@ -164,6 +165,7 @@ async function submit() {
           <button type="button" class="btn btn-secondary btn-block mt-4" @click="setMode('signin')">{{ t('auth.studentHelp.haveAccount') }}</button>
         </div>
 
+        <GoogleButton v-if="showForm" class="mb-4" />
         <form v-if="showForm" class="grid gap-4" @submit.prevent="submit">
           <template v-if="mode === 'signup'">
             <TextField v-model="fullName" :label="t('auth.fields.fullName')" autocomplete="name" required name="fullName" />

@@ -217,6 +217,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"instructor_registry": {
+                  Row: {
+                    "checked_at": string,"classes": (string)[],"instructor_id": string,"manager": string | null,"permit_code": number | null,"region": string | null,"school_code": number,"school_name": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string,"classes"?: (string)[],"instructor_id": string,"manager"?: string | null,"permit_code"?: number | null,"region"?: string | null,"school_code": number,"school_name": string,"status": string
+                  }
+                  Update: {
+                    "checked_at"?: string,"classes"?: (string)[],"instructor_id"?: string,"manager"?: string | null,"permit_code"?: number | null,"region"?: string | null,"school_code"?: number,"school_name"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "instructor_registry_instructor_id_fkey"
+      columns: ["instructor_id"]
+isOneToOne: true
+      referencedRelation: "instructors"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"instructors": {
                   Row: {
                     "allow_double": boolean,"auto_reminder_hours": number | null,"buffer_minutes": number,"business_name": string | null,"cancel_notice_hours": number,"created_at": string,"id": string,"lesson_minutes": number,"lesson_price": number,"max_days_ahead": number,"max_per_day": number | null,"max_per_week": number | null,"min_notice_hours": number,"target_lessons": number,"test_price": number

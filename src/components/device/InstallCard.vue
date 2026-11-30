@@ -13,15 +13,16 @@ async function go() {
   if (mode.value === 'prompt') await promptInstall()
   else showSteps.value = !showSteps.value
 }
+defineOptions({ inheritAttrs: false })
 </script>
 
 <template>
-  <section v-if="mode !== 'none'" class="card overflow-hidden" data-testid="install-card">
+  <section v-bind="$attrs" v-if="mode !== 'none'" class="card overflow-hidden" data-testid="install-card">
     <div class="flex items-center gap-4 p-4">
       <AppLogo :size="44" />
       <div class="min-w-0 flex-1">
-        <p class="font-bold leading-tight">{{ t('device.install.title') }}</p>
-        <p class="text-sm text-muted">{{ mode === 'installed' ? t('device.install.done') : t('device.install.text') }}</p>
+        <p class="font-bold leading-tight hyphens-auto [overflow-wrap:anywhere]">{{ t('device.install.title') }}</p>
+        <p class="text-sm text-muted hyphens-auto [overflow-wrap:anywhere]">{{ mode === 'installed' ? t('device.install.done') : t('device.install.text') }}</p>
       </div>
       <span v-if="mode === 'installed'" class="grid h-9 w-9 place-items-center rounded-full bg-brand-50 text-brand"><Check :size="18" /></span>
       <button v-else type="button" class="btn btn-plate btn-sm shrink-0" data-testid="install-go" @click="go">

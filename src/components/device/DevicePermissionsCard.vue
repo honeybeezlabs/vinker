@@ -33,11 +33,11 @@ onMounted(refresh)
     <h2 class="h2 mb-1">{{ t('device.perms.title') }}</h2>
     <p class="mb-3 text-sm text-muted">{{ t('device.perms.lead') }}</p>
     <ul class="card divide-y divide-line">
-      <li v-for="r in rows" :key="r.name" class="flex items-center gap-3 p-4" :data-testid="`perm-${r.name}`">
+      <li v-for="r in rows" :key="r.name" class="flex flex-wrap items-center gap-3 p-4" :data-testid="`perm-${r.name}`">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-paper-2 text-ink-2"><component :is="r.icon" :size="19" /></span>
-        <div class="min-w-0 flex-1">
-          <p class="font-semibold leading-tight">{{ t(`device.perms.${r.name}.title`) }}</p>
-          <p class="text-sm text-muted">{{ state[r.name] === 'denied' ? t('device.perms.deniedHint') : t(`device.perms.${r.name}.why`) }}</p>
+        <div class="min-w-[10rem] flex-1">
+          <p class="font-semibold leading-tight hyphens-auto [overflow-wrap:anywhere]">{{ t(`device.perms.${r.name}.title`) }}</p>
+          <p class="text-sm text-muted hyphens-auto [overflow-wrap:anywhere]">{{ state[r.name] === 'denied' ? t('device.perms.deniedHint') : t(`device.perms.${r.name}.why`) }}</p>
         </div>
         <span v-if="state[r.name] === 'granted'" class="inline-flex items-center gap-1 text-sm font-semibold text-brand"><Check :size="16" />{{ t('device.perms.on') }}</span>
         <span v-else-if="state[r.name] === 'denied'" class="inline-flex items-center gap-1 text-sm font-semibold text-danger"><Ban :size="15" />{{ t('device.perms.blocked') }}</span>

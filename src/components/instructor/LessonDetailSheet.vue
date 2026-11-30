@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Tap a lesson: who, where, which vehicle (car, motorcycle, truck, bus or tractor). After it starts: did they show, how it went,
 // the result of a test, a summary the student reads, and a private note.
+import { mapsLink, wazeLink } from '@/lib/nav'
 import DictateButton from '@/components/device/DictateButton.vue'
 import { computed, ref, watch, type Component } from 'vue'
-import { Phone, MessageCircle, CalendarClock, XCircle, CarFront, Motorbike, Truck, BusFront, Tractor, MapPin, Check, UserX, NotebookPen, BellRing, Send } from '@lucide/vue'
+import { Phone, MessageCircle, CalendarClock, XCircle, CarFront, Motorbike, Truck, BusFront, Tractor, MapPin, Navigation, Check, UserX, NotebookPen, BellRing, Send } from '@lucide/vue'
 import { isRtl, t } from '@/i18n'
 import type { LessonWithStudent } from '@/lib/api'
 import { addNote, cancelLesson, editLesson } from '@/lib/api'
@@ -118,6 +119,8 @@ async function doCancel() {
         <span v-if="l.result" class="tag" :class="l.result === 'pass' ? 'tag-plate' : 'tag-danger'">{{ l.result === 'pass' ? t('lessonDetail.pass') : t('lessonDetail.fail') }}</span>
         <span v-if="l.vehicle" class="tag tag-muted"><component :is="vehicleIcon" :size="12" />{{ l.vehicle.name }}</span>
         <span v-if="l.pickup_location" class="tag tag-muted"><MapPin :size="12" />{{ l.pickup_location }}</span>
+        <a v-if="l.pickup_location && l.status === 'scheduled'" :href="wazeLink(l.pickup_location)" target="_blank" rel="noopener" class="tag tag-plate" data-testid="lesson-navigate"><Navigation :size="12" />{{ t('nav.drive.waze') }}</a>
+        <a v-if="l.pickup_location && l.status === 'scheduled'" :href="mapsLink(l.pickup_location)" target="_blank" rel="noopener" class="tag tag-muted"><Navigation :size="12" />{{ t('nav.drive.maps') }}</a>
         <span class="tag tag-muted num"><bdi>{{ formatMoney(l.price) }}</bdi></span>
         <span v-if="l.student_rating" class="tag tag-amber num">{{ t('lessonDetail.rating', { rating: l.student_rating }) }}</span>
         <span v-if="l.reminder_sent_at && l.status === 'scheduled' && !started" class="tag tag-brand" data-testid="lesson-reminded"><BellRing :size="12" />{{ t('quick.lesson.reminded', { time: formatTime(l.reminder_sent_at) }) }}</span>

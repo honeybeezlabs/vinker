@@ -3,5 +3,11 @@
   "calendar": "יומן",
   "students": "תלמידים",
   "tests": "טסטים",
-  "more": "עוד"
+  "more": "עוד",
+  "drive": {
+    "waze": "ניווט ב־Waze",
+    "maps": "Google Maps",
+    "short": "ניווט",
+    "aria": "ניווט לנקודת האיסוף: {place}"
+  }
 }

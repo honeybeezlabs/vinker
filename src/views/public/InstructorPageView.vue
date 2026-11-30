@@ -7,7 +7,7 @@
 // overrides it, and a small switch changes it on the spot.
 import { computed, nextTick, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowDown, Check, MapPin, Send } from '@lucide/vue'
+import { ArrowDown, Check, MapPin, BadgeCheck, Send } from '@lucide/vue'
 import { LOCALES, LOCALE_NAMES, locale, setLocale, t, type Locale } from '@/i18n'
 import { CATEGORY_KEYS, CATEGORY_NAMES, LICENCE_CATEGORIES, formatMoney } from '@/lib/domain'
 import { formatIsraeliPhone, normalizeIsraeliPhone } from '@/lib/phone'
@@ -183,6 +183,10 @@ function toForm() {
               <h1 class="display mt-1 text-balance" data-testid="page-name">{{ page.name }}</h1>
             </div>
           </div>
+          <p v-if="page.registry" class="fade-up-2 mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white" data-testid="page-registry">
+            <BadgeCheck :size="16" class="shrink-0 text-plate" aria-hidden="true" />
+            {{ page.registry.status === 'verified' ? t('registry.badgeVerified') : t('registry.badgeLinked') }} · {{ page.registry.school }}
+          </p>
           <p v-if="page.headline" class="fade-up-2 mt-5 text-pretty text-[1.125rem] leading-snug text-white/85">{{ page.headline }}</p>
           <p v-if="page.area" class="fade-up-2 mt-3 flex items-start gap-1.5 text-sm text-white/65">
             <MapPin :size="16" class="mt-0.5 shrink-0 text-plate" aria-hidden="true" />

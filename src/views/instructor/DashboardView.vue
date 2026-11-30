@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The instructor's day as a road. A puck marks "now"; stops are lessons; the week waits below.
+import { wazeLink } from '@/lib/nav'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
-import { Plus, CalendarDays, Users, UserPlus, ChevronLeft, MessageCircle, TriangleAlert, Award, Cake, UsersRound, BriefcaseBusiness } from '@lucide/vue'
+import { Plus, CalendarDays, Users, UserPlus, ChevronLeft, MessageCircle, TriangleAlert, Award, Cake, UsersRound, BriefcaseBusiness, Navigation } from '@lucide/vue'
 import { lessonsBetween, listBlockedTimes, listStudents, onLessonsChange, type LessonWithStudent } from '@/lib/api'
 import { humanError } from '@/lib/errors'
 import { addDaysKey, dateKey, formatDayLong, formatTime, greeting, lessonsCount, relativeDayLabel, todayKey } from '@/lib/time'
@@ -109,13 +110,20 @@ onUnmounted(() => unsub?.())
     <!-- The cockpit: the next lesson on the start side, today's gauge on the end side. -->
     <section class="cockpit fade-up mb-5 p-5" :aria-label="t('dashboard.cockpit')">
       <div class="relative flex items-center gap-4">
-        <button v-if="nextLesson" type="button" class="min-w-0 flex-1 text-start" data-testid="next-lesson" @click="detail = nextLesson">
+        <div v-if="nextLesson" class="min-w-0 flex-1">
+        <button type="button" class="block w-full text-start" data-testid="next-lesson" @click="detail = nextLesson">
           <p class="text-xs font-semibold text-white/55">{{ t('dashboard.nextLesson') }}</p>
           <p class="num mt-1 text-[2.75rem] font-bold leading-none tracking-tight">{{ formatTime(nextLesson.starts_at) }}</p>
           <p class="clamp-2 mt-2 font-semibold">{{ nextLesson.student?.full_name }}</p>
           <p class="clamp-2 text-sm text-white/55">{{ [kindLabel(nextLesson), nextLesson.vehicle?.name, nextLesson.pickup_location].filter(Boolean).join(' · ') || relativeDayLabel(nextLesson.starts_at) }}</p>
           <span class="countdown mt-2.5 inline-flex rounded-full bg-plate px-2.5 py-1 text-[0.6875rem] font-bold text-ink" :key="countdown">{{ countdown }}</span>
         </button>
+        <a
+          v-if="nextLesson?.pickup_location" :href="wazeLink(nextLesson.pickup_location)" target="_blank" rel="noopener"
+          class="drive mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/15"
+          :aria-label="t('nav.drive.aria', { place: nextLesson.pickup_location })" data-testid="next-navigate"
+        ><Navigation :size="14" class="text-plate" />{{ t('nav.drive.short') }}</a>
+        </div>
         <div v-else class="min-w-0 flex-1">
           <p class="text-xs font-semibold text-white/55">{{ t('dashboard.nextLesson') }}</p>
           <p class="mt-1 text-2xl font-bold leading-tight">{{ t('dashboard.noUpcoming') }}</p>

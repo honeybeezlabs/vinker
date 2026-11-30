@@ -180,7 +180,7 @@ for (const locale of ['he', 'ar', 'ru']) {
       await page.goto('/auth?mode=signup&role=instructor'); await audit(page, L('signup'))
       await page.goto('/join/demo-invite-yael-token'); await page.waitForTimeout(1500); await audit(page, L('join'))
       await page.goto('/school/demo-school-invite'); await page.waitForTimeout(800); await audit(page, L('join-school'))
-      for (const [label, path] of [['public-page', '/t/dana-levi'], ['privacy', '/privacy'], ['terms', '/terms']] as const) { await page.goto(path); await page.waitForTimeout(900); await audit(page, L(label)) }
+      for (const [label, path] of [['public-page', '/t/dana-levi'], ['privacy', '/privacy'], ['terms', '/terms'], ['accessibility', '/accessibility']] as const) { await page.goto(path); await page.waitForTimeout(900); await audit(page, L(label)) }
       await page.evaluate(() => localStorage.setItem('hege:locale', 'he'))
       await signIn(page, SEED.student.email)
       await expect(page).toHaveURL(/\/s$/)

@@ -21,6 +21,8 @@ export interface PublicPage {
   price: number | null
   lesson_minutes: number | null
   categories: string[]
+  /** The licensed school from the Ministry registry, checked on the server. */
+  registry?: { school: string; code: number; status: 'linked' | 'verified' } | null
 }
 
 export const pageUrl = (slug: string) => `${window.location.origin}/t/${slug}`

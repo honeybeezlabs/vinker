@@ -2,6 +2,7 @@
 // Profile and prices, booking rules, weekly hours, blocked periods, the curriculum by vehicle track.
 import TourEntry from '@/components/tour/TourEntry.vue'
 import InstallCard from '@/components/device/InstallCard.vue'
+import RegistryCard from '@/components/instructor/RegistryCard.vue'
 import DevicePermissionsCard from '@/components/device/DevicePermissionsCard.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
@@ -177,6 +178,8 @@ onMounted(load)
         <button type="button" class="btn btn-secondary" :disabled="saving === 'profile'" @click="saveProfile"><Spinner v-if="saving === 'profile'" /><template v-else>{{ t('common.actions.save') }}</template></button>
       </div>
     </section>
+
+    <RegistryCard v-if="!auth.acting" class="mb-7" />
 
     <section class="mb-7">
       <h2 class="h2 mb-1">{{ t('settings.prices.title') }}</h2>
