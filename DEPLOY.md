@@ -311,3 +311,26 @@ step 5). Password minimum is 8 characters in the app; set the same in step 6.
   not the schema.
 - **Data loss or corruption**: restore from Database → Backups (or PITR to a moment before the incident). A restore
   replaces everything written since, so export what you need first (`db dump --remote --data-only`).
+
+## 15. What runs where (hosted, 2026-12-01)
+
+- **Push**: the `send-outbox` edge function (deployed with `--no-verify-jwt`) holds `VAPID_PUBLIC_KEY`,
+  `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `APP_URL` and `OUTBOX_TOKEN` as function secrets. pg_cron job
+  `winker-send-outbox` runs `private.kick_outbox()` every minute; it reads `project_url` and `outbox_token`
+  from Vault and calls the function through pg_net only when something is queued. The app gets the public
+  key as `VITE_VAPID_PUBLIC_KEY`. Rotating: generate a new pair (`npx web-push generate-vapid-keys`), set
+  both secrets, rebuild with the new public key; existing subscriptions must re-subscribe.
+- **Registry check**: the `verify-school` edge function (JWT required) reads the Ministry of Transport's
+  driving-school registry on data.gov.il and writes `instructor_registry`.
+- **Bot check**: Cloudflare Turnstile widget "Winker sign-in" (managed, domains vinker.honeybeez.io and
+  vinker-a31.pages.dev). The site key is `VITE_TURNSTILE_SITE_KEY`; the secret is in Supabase
+  (Authentication → Attack Protection, provider Turnstile). To switch it off in an emergency:
+  `PATCH /v1/projects/<ref>/config/auth {"security_captcha_enabled": false}` or the dashboard toggle.
+  `npm run user:create` is unaffected (it signs the new account in with a one-time link).
+
+## 16. Turning on Google sign-in
+
+1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application).
+   Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`.
+2. Supabase → Authentication → Sign In / Providers → **Google**: paste the client ID and secret, enable.
+3. Add `VITE_GOOGLE_AUTH=1` to `.env.production.local`, `npm run build:deploy`, deploy.

@@ -71,9 +71,13 @@ Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, A
 - **Voice assistant**: "who's next?", "how many lessons today?", "call Noa".
 - **A public join page**: a personal link and a QR sticker for the car; requests land on the roster.
 
+- **Verified school**: link the licensed driving school you teach under from the Ministry of Transport registry; the server checks it and marks it verified when you are the listed manager.
+- **Navigation**: one tap from a lesson to Waze or Google Maps at the pickup point; dictate lesson summaries and messages.
+
 **For a driving school**
 - Partners who share vehicles, and employed instructors whose diary, students and money the owner runs from a team switch.
 - A team day across instructors, moving students between them, and a rule that one vehicle is never in two lessons at once.
+- Per-employee permissions (money, adding students, settings), enforced in the database.
 
 **For the student**
 - Book, move and cancel within the instructor's rules; the next lesson as a ticket; progress toward the test.
@@ -83,7 +87,8 @@ Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, A
 **Everywhere**
 - A welcome tour over the live screens for instructors and students, once on first sign-in and again from settings.
 - Hebrew, Arabic and Russian, right-to-left and left-to-right, every screen checked at 360, 390 and 430px.
-- Installable PWA, offline banner, reduced-motion support, push notifications once VAPID keys are set.
+- Installable PWA with an install button, push notifications that open the right screen, a device-permissions panel, offline banner, reduced motion.
+- Security: row-level security everywhere, write throttles, Cloudflare Turnstile on sign-in/sign-up/reset, strict CSP, an accessibility statement.
 
 ## Tech
 
@@ -136,7 +141,7 @@ At the time of writing: 344 database tests, 220 unit tests, 34 end-to-end tests,
 
 [`DEPLOY.md`](DEPLOY.md) is the step-by-step runbook: Supabase project, auth and SMTP, static hosting with security headers and a CSP, a smoke test, and the queries for feedback, errors and deletion requests. The service-role key never reaches the app; `npm run check:bundle` fails the build if it does.
 
-Not yet connected: an SMS provider (the seam is `supabase/functions/send-outbox/sms.ts`) and VAPID keys for push.
+Not yet connected: an SMS provider (the seam is `supabase/functions/send-outbox/sms.ts`), a custom SMTP sender for email, and the Google sign-in provider (the button appears with `VITE_GOOGLE_AUTH=1`).
 
 ## Project layout
 
