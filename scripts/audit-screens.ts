@@ -43,7 +43,10 @@ async function audit(page: Page, label: string) {
       if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue
       const { scroller, box } = container(el)
       if (scroller) continue
-      if (cs.position !== 'fixed' && (r.right > vw + 1 || r.left < -1)) out.push({ kind: 'off-screen', el: describe(el), left: Math.round(r.left), right: Math.round(r.right) })
+      // Inside a clipping box that is itself on screen, the overhang is cut off, not off-screen
+      // (the photo editor's image is larger than its frame on purpose).
+      const clippedOnScreen = !!box && box.left >= -1 && box.right <= vw + 1
+      if (cs.position !== 'fixed' && !clippedOnScreen && (r.right > vw + 1 || r.left < -1)) out.push({ kind: 'off-screen', el: describe(el), left: Math.round(r.left), right: Math.round(r.right) })
       if (box && hasText(el) && (r.right > box.right + 1 || r.left < box.left - 1)) out.push({ kind: 'cut-by-container', el: describe(el) })
       // Text wider than its own box: single-line text that no longer fits.
       if (hasText(el) && el.scrollWidth > el.clientWidth + 1 && cs.display !== 'inline' && !el.classList.contains('clamp-2')) out.push({ kind: 'text-overflow', el: describe(el), scroll: el.scrollWidth, client: el.clientWidth })
@@ -190,6 +193,11 @@ for (const locale of ['he', 'ar', 'ru']) {
       for (const tab of ['מטרות לימוד', 'סיכומים']) { await page.getByRole('tab', { name: new RegExp(esc(tr(locale, tab))) }).click(); await audit(page, L(`s:progress:${tab}`)) }
       await page.goto('/s/theory'); await page.getByRole('button', { name: tr(locale, 'התחלת תרגול') }).click(); await audit(page, L('s:theory:round'))
       await page.goto('/s/documents'); await page.locator('a[href^="/s/sign/"]').first().click(); await audit(page, L('s:sign'))
+      // The photo editor, over a wide image.
+      await page.goto('/s/me')
+      const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 500; const x = c.getContext('2d')!; x.fillStyle = '#2f6bff'; x.fillRect(0, 0, 900, 500); return c.toDataURL('image/png').split(',')[1]! })
+      await page.getByTestId('my-photo-input').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+      await page.getByTestId('photo-crop').waitFor(); await audit(page, L('s:photo-crop')); await page.keyboard.press('Escape')
       await auditTour(page, '/s/me', L)
       if (locale !== 'he') await useLanguage(page, 'he', '/s/me')
       for (const l of logs) findings.push({ screen: L('console'), width, kind: 'console', el: l })

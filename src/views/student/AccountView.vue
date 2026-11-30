@@ -18,7 +18,8 @@ import PrivacyCard from '@/components/pilot/PrivacyCard.vue'
 import FeedbackSheet from '@/components/pilot/FeedbackSheet.vue'
 import StudentDocsLink from '@/components/platform/StudentDocsLink.vue'
 import TourEntry from '@/components/tour/TourEntry.vue'
-import { loadPhotos, photoPathFor, photoUrl, removePhoto, resizeToJpeg, updateMyProfile, uploadPhoto } from '@/lib/profile'
+import PhotoCropSheet from '@/components/ui/PhotoCropSheet.vue'
+import { loadPhotos, photoPathFor, photoUrl, removePhoto, updateMyProfile, uploadPhoto } from '@/lib/profile'
 import { SPOKEN_LANGUAGES, languageName } from '@/lib/translate'
 
 const auth = useAuthStore()
@@ -70,9 +71,18 @@ async function onPhoto(e: Event) {
   photoError.value = null
   if (!file || !auth.student) return
   if (!file.type.startsWith('image/')) { photoError.value = t('profile.photo.notImage'); return }
+  cropFile.value = file // adjust first; saving happens in onCropped
+}
+// The photo as the person framed it in the adjust screen.
+const cropFile = ref<File | null>(null)
+async function onCropped(blob: Blob) {
+  cropFile.value = null
+  if (!auth.student) return
   profileBusy.value = true
   try {
-    const path = await uploadPhoto(auth.student, await resizeToJpeg(file))
+    const path = await uploadPhoto(auth.student, blob)
+    // A replaced photo keeps its path, so the watcher below would not fire: fetch the new link now.
+    await loadPhotos([path])
     await saveProfile(auth.student.spoken_language, path)
   } catch { photoError.value = t('profile.photo.failed') } finally { profileBusy.value = false }
 }
@@ -184,5 +194,6 @@ onMounted(() => { void ensure() })
     <button type="button" class="btn btn-ghost btn-block" @click="signOut"><LogOut :size="18" />{{ t('student.account.signOut') }}</button>
 
     <FeedbackSheet :open="feedbackOpen" @close="feedbackOpen = false" />
+    <PhotoCropSheet :file="cropFile" @done="onCropped" @cancel="cropFile = null" />
   </main>
 </template>

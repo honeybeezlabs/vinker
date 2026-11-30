@@ -17,8 +17,9 @@ import type { Invitation, Student, Vehicle } from '@/lib/supabase'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import TextField from '@/components/ui/TextField.vue'
 import Spinner from '@/components/ui/Spinner.vue'
-import { RESTRICTIONS, loadPhotos, photoUrl, removePhoto, resizeToJpeg, uploadPhoto } from '@/lib/profile'
+import { RESTRICTIONS, loadPhotos, photoUrl, removePhoto, uploadPhoto } from '@/lib/profile'
 import { SPOKEN_LANGUAGES, languageName } from '@/lib/translate'
+import PhotoCropSheet from '@/components/ui/PhotoCropSheet.vue'
 
 const props = defineProps<{ open: boolean; student?: Student | null }>()
 const emit = defineEmits<{ close: []; created: [student: Student, invitation: Invitation]; updated: [student: Student] }>()
@@ -73,13 +74,15 @@ async function onPhoto(e: Event) {
   photoError.value = null
   if (!file) return
   if (!file.type.startsWith('image/')) { photoError.value = t('profile.photo.notImage'); return }
-  try {
-    const blob = await resizeToJpeg(file)
-    clearPreview()
-    photoBlob.value = blob
-    photoPreview.value = URL.createObjectURL(blob)
-    photoRemoved.value = false
-  } catch { photoError.value = t('profile.photo.notImage') }
+  cropFile.value = file // adjust first; the framed photo comes back in onCropped
+}
+const cropFile = ref<File | null>(null)
+function onCropped(blob: Blob) {
+  cropFile.value = null
+  clearPreview()
+  photoBlob.value = blob
+  photoPreview.value = URL.createObjectURL(blob)
+  photoRemoved.value = false
 }
 function dropPhoto() {
   clearPreview()
@@ -337,5 +340,6 @@ async function save() {
         <Spinner v-if="busy" /><template v-else>{{ student ? t('common.actions.save') : t('students.form.submitNew') }}</template>
       </button>
     </form>
+    <PhotoCropSheet :file="cropFile" @done="onCropped" @cancel="cropFile = null" />
   </BottomSheet>
 </template>

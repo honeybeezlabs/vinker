@@ -60,20 +60,3 @@ export async function updateMyProfile(spokenLanguage: string | null, photoPath: 
     p_photo_path: (photoPath ?? null) as string,
   })) as Student
 }
-
-/** A square JPEG of about `size` px, centre-cropped, made in the browser before upload. */
-export async function resizeToJpeg(file: Blob, size = 512, quality = 0.85): Promise<Blob> {
-  const bitmap = await createImageBitmap(file)
-  try {
-    const side = Math.min(bitmap.width, bitmap.height)
-    const out = Math.min(size, side)
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = out
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('canvas')
-    ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, out, out)
-    return await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', quality))
-  } finally {
-    bitmap.close()
-  }
-}
