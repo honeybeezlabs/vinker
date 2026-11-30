@@ -3,7 +3,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { CalendarPlus, BookOpenCheck, ChevronLeft, Flame, MessagesSquare } from '@lucide/vue'
 import { t } from '@/i18n'
-import { completedCount, onLessonsChange, upcomingLessons, type LessonWithStudent } from '@/lib/api'
+import { onLessonsChange, studentOverview, upcomingLessons, type LessonWithStudent } from '@/lib/api'
 import { LESSON_KINDS, theoryTag, type LessonKind } from '@/lib/domain'
 import { formatDayLong, greeting, lessonsCount, relativeDayLabel } from '@/lib/time'
 import { onMessages, unreadMessages } from '@/lib/messages'
@@ -22,15 +22,17 @@ import LessonSheet from '@/components/student/LessonSheet.vue'
 
 const auth = useAuthStore()
 const toast = useToast()
-const { instructor, rules, ensure } = useStudentContext()
+const { instructor, ensure } = useStudentContext()
 
 const lessons = useAsync(() => 'student:upcoming', () => upcomingLessons(10))
-const done = useAsync(() => 'student:completed', completedCount)
+// The road to the test comes from the same server answer as the progress screen (student_overview):
+// it knows the licence class minimum (A1 is 15, not the instructor's car default) and licences held.
+const overview = useAsync(() => 'student:overview', () => studentOverview())
 watch(() => lessons.error.value, (e) => e && toast.error(humanError(e)))
 
 const next = computed(() => lessons.data.value?.[0] ?? null)
 const rest = computed(() => (lessons.data.value ?? []).slice(1, 6))
-const target = computed(() => auth.student?.target_lessons ?? rules.value?.target_lessons ?? 28)
+const road = computed(() => (overview.data.value ? { done: overview.data.value.lessons_done, target: overview.data.value.target } : null))
 const canBook = computed(() => auth.student?.can_book !== false && auth.student?.status === 'active')
 const detail = ref<LessonWithStudent | null>(null)
 
@@ -91,18 +93,19 @@ onUnmounted(() => { unsub?.(); unsubMessages?.() })
       </RouterLink>
       <p v-else class="fade-up-2 mt-4 rounded-2xl bg-paper-2 px-4 py-3 text-center text-sm text-ink-2">{{ t('student.home.bookViaInstructor', { name: instructor?.full_name ?? t('student.instructorFallback') }) }}</p>
 
-      <RouterLink to="/s/progress" class="fade-up-3 mt-7 flex items-center gap-5">
-        <ProgressRing :value="done.data.value ?? 0" :target="target" />
+      <RouterLink v-if="road" to="/s/progress" class="fade-up-3 mt-7 flex items-center gap-5" data-testid="home-road">
+        <ProgressRing :value="road.done" :target="road.target" />
         <div class="min-w-0 flex-1">
           <p class="h2">{{ t('student.home.road') }}</p>
           <p class="mt-1 text-sm leading-relaxed text-ink-2">
-            <template v-if="(done.data.value ?? 0) === 0">{{ t('student.home.firstAhead', { lessons: lessonsCount(target) }) }}</template>
-            <template v-else-if="(done.data.value ?? 0) >= target">{{ t('student.home.pastMin', { lessons: lessonsCount(target) }) }}</template>
-            <template v-else>{{ t('student.home.toMin', { lessons: lessonsCount(target - (done.data.value ?? 0)) }) }}</template>
+            <template v-if="road.done === 0">{{ t('student.home.firstAhead', { lessons: lessonsCount(road.target) }) }}</template>
+            <template v-else-if="road.done >= road.target">{{ t('student.home.pastMin', { lessons: lessonsCount(road.target) }) }}</template>
+            <template v-else>{{ t('student.home.toMin', { lessons: lessonsCount(road.target - road.done) }) }}</template>
           </p>
           <p class="mt-1 text-sm font-bold text-brand">{{ t('student.home.allProgress') }}</p>
         </div>
       </RouterLink>
+      <div v-else class="skeleton mt-7 h-20 rounded-2xl" aria-hidden="true" />
 
       <RouterLink to="/s/messages" class="card card-press fade-up-4 mt-7 flex items-center gap-4 p-4" data-testid="home-messages">
         <span class="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-asphalt text-plate">
