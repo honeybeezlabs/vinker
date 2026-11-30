@@ -491,14 +491,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"full_name": string,"id": string,"locale": string,"notify_push": boolean,"notify_sms": boolean,"phone": string | null,"role": Database["public"]['Enums']["user_role"] | null,"terms_accepted_at": string | null,"terms_version": string | null
+                    "created_at": string,"full_name": string,"id": string,"locale": string,"notify_push": boolean,"notify_sms": boolean,"phone": string | null,"role": Database["public"]['Enums']["user_role"] | null,"terms_accepted_at": string | null,"terms_version": string | null,"tour_seen_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name"?: string,"id": string,"locale"?: string,"notify_push"?: boolean,"notify_sms"?: boolean,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null
+                    "created_at"?: string,"full_name"?: string,"id": string,"locale"?: string,"notify_push"?: boolean,"notify_sms"?: boolean,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"tour_seen_at"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string,"id"?: string,"locale"?: string,"notify_push"?: boolean,"notify_sms"?: boolean,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null
+                    "created_at"?: string,"full_name"?: string,"id"?: string,"locale"?: string,"notify_push"?: boolean,"notify_sms"?: boolean,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"tour_seen_at"?: string | null
                   }
                   Relationships: [
                     
@@ -1332,7 +1332,8 @@ isOneToOne: false
 "phone": string | null,
 "role": Database["public"]['Enums']["user_role"] | null,
 "terms_accepted_at": string | null,
-"terms_version": string | null
+"terms_version": string | null,
+"tour_seen_at": string | null
             }
                           SetofOptions: {
         from: "*"

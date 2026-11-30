@@ -3,7 +3,7 @@
 // tab each stop is about: a yellow ring cut out of a dim veil, gliding from tab to tab. The step
 // lamps along the card blink like an indicator on the current stop. Mounted once in App.vue (the
 // layouts are re-keyed on every route change, so a tour inside one would restart at each stop).
-// Starts by itself once per person per device on their home screen, after the opening screen.
+// Starts by itself once per person (tour_seen_at on the profile) on their home screen, after the opening screen.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
@@ -65,7 +65,7 @@ const ringStyle = computed(() => {
 })
 
 function finish() {
-  markTourSeen(auth.userId)
+  void markTourSeen(auth.profile).catch(() => undefined)
   const back = tour.origin
   endTour()
   if (back && back !== route.path) router.push(back).catch(() => undefined)
@@ -84,19 +84,19 @@ function onKey(e: KeyboardEvent) {
 watch(() => [tour.active, tour.step, tour.role], show)
 watch(() => route.fullPath, () => { if (tour.active) follow(500) })
 
-// Once per person per device, on their home screen, after the opening screen has gone.
+// Once per person, on their home screen, after the opening screen has gone.
 let autoTimer = 0
 function maybeAutoStart() {
   clearTimeout(autoTimer)
   const home = route.name === 'i-home' ? 'instructor' : route.name === 's-home' ? 'student' : null
-  if (!home || tour.active || auth.acting || !auth.userId || !mayAutoStart(auth.userId)) return
+  if (!home || tour.active || auth.acting || !auth.userId || !mayAutoStart(auth.profile)) return
   autoTimer = window.setTimeout(function wait() {
     if (route.name !== (home === 'instructor' ? 'i-home' : 's-home') || tour.active) return
     if (document.querySelector('[data-testid="splash"]')) { autoTimer = window.setTimeout(wait, 300); return }
     startTour(home)
   }, 900)
 }
-watch(() => [route.name, auth.userId], maybeAutoStart)
+watch(() => [route.name, auth.userId, auth.profile?.id], maybeAutoStart)
 
 const onResize = () => { if (tour.active) measure() }
 onMounted(() => {

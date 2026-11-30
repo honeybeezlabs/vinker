@@ -1,7 +1,7 @@
 // The welcome tour on the live screens: it walks the real router tab by tab, can be replayed from
 // settings and returns there, can be skipped with Escape, and starts by itself only once per person.
 import { test, expect, type Page } from '@playwright/test'
-import { SEED, signIn } from './helpers'
+import { SEED, signIn, signUp, unique } from './helpers'
 
 // The tour never starts by itself under automation (navigator.webdriver); this pretends a person.
 const asAPerson = (page: Page) => page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
@@ -67,18 +67,30 @@ test('a student replays the tour from the account screen and leaves it with Esca
   await expect(page).toHaveURL(/\/s\/me$/)
 })
 
-test('the tour starts by itself once, on the home screen, and not again after it is skipped', async ({ page }) => {
+test('a new instructor gets the tour once, and it stays seen on another device', async ({ page, browser }) => {
   await asAPerson(page)
-  await signIn(page, SEED.student2.email)
-  await expect(page).toHaveURL(/\/s$/)
+  const email = unique('tour')
+  await page.goto('/auth?mode=signup&role=instructor')
+  await signUp(page, { name: 'מורה סיור', phone: '052-7654321', email })
+  await expect(page).toHaveURL(/\/onboarding/)
+  await page.getByRole('button', { name: 'המשך' }).click()
+  await page.getByRole('button', { name: 'המשך' }).click()
+  await page.getByRole('button', { name: 'סיום והזמנת תלמידים' }).click()
+  await expect(page).toHaveURL(/\/i(\?|$)/)
   await expect(page.getByTestId('tour-card')).toBeVisible()
   await expect(page.getByTestId('tour-count')).toHaveText('1 מתוך 7')
   await page.getByTestId('tour-skip').click()
   await expect(page.getByTestId('tour')).toHaveCount(0)
-  await page.reload()
-  await expect(page).toHaveURL(/\/s$/)
-  await page.waitForTimeout(2500)
-  await expect(page.getByTestId('tour')).toHaveCount(0)
+
+  // Remembered on the profile, not in this browser: a fresh device does not show it again.
+  const ctx = await browser.newContext({ locale: 'he-IL', timezoneId: 'Asia/Jerusalem' })
+  const other = await ctx.newPage()
+  await asAPerson(other)
+  await signIn(other, email)
+  await expect(other).toHaveURL(/\/i$/)
+  await other.waitForTimeout(3000)
+  await expect(other.getByTestId('tour')).toHaveCount(0)
+  await ctx.close()
 })
 
 test('in Russian the tour reads left to right: the ring still finds the tab and arrows follow the reading', async ({ page }) => {

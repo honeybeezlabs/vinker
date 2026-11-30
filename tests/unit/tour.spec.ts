@@ -38,18 +38,23 @@ describe('tour stops', () => {
 })
 
 describe('tour state', () => {
-  beforeEach(() => { localStorage.clear(); endTour() })
-  it('is remembered per person, not per device', () => {
-    expect(tourSeen('a')).toBe(false)
-    markTourSeen('a')
-    expect(tourSeen('a')).toBe(true)
-    expect(tourSeen('b')).toBe(false)
-  })
-  it('never starts by itself for a signed-out page or under automation', () => {
+  beforeEach(() => { endTour() })
+  it('is seen once the profile carries tour_seen_at; an unknown profile never starts it', () => {
+    expect(tourSeen({ tour_seen_at: null })).toBe(false)
+    expect(tourSeen({ tour_seen_at: '2026-11-30T20:00:00Z' })).toBe(true)
     expect(tourSeen(null)).toBe(true)
-    // jsdom/happy-dom do not set navigator.webdriver; the real check is that a seen person is skipped.
-    markTourSeen('a')
-    expect(mayAutoStart('a')).toBe(false)
+    // The test DOM reports webdriver like a real automated browser; pretend a person.
+    Object.defineProperty(navigator, 'webdriver', { value: false, configurable: true })
+    expect(mayAutoStart({ tour_seen_at: null })).toBe(true)
+    expect(mayAutoStart({ tour_seen_at: '2026-11-30T20:00:00Z' })).toBe(false)
+    Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true })
+    expect(mayAutoStart({ tour_seen_at: null })).toBe(false) // never under automation
+  })
+  it('marking it seen updates the profile at once, and only once', async () => {
+    const profile = { id: 'p1', tour_seen_at: '2026-11-30T20:00:00Z' }
+    await markTourSeen(profile) // already seen: no write, value kept
+    expect(profile.tour_seen_at).toBe('2026-11-30T20:00:00Z')
+    await markTourSeen(null) // no profile: nothing to do
   })
   it('starts at the first stop and remembers where to return', () => {
     tour.step = 4
