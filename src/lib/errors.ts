@@ -6,6 +6,7 @@ const AUTH: Array<[RegExp, string]> = [
   [/user already registered/i, 'already_registered'],
   [/password should be at least/i, 'weak_password'],
   [/email not confirmed/i, 'not_confirmed'],
+  [/captcha/i, 'captcha'],
   [/rate limit|too many requests/i, 'rate_limit'],
   [/unable to validate email|invalid email/i, 'invalid_email'],
   [/failed to fetch|network|load failed/i, 'network'],

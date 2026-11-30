@@ -15,6 +15,8 @@ import LegalSheet from '@/components/pilot/LegalSheet.vue'
 import OpeningScene from '@/components/ui/OpeningScene.vue'
 import TextField from '@/components/ui/TextField.vue'
 import Spinner from '@/components/ui/Spinner.vue'
+import CaptchaBox from '@/components/auth/CaptchaBox.vue'
+import { captchaOn } from '@/lib/captcha'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -49,12 +51,16 @@ async function sendReset() {
   if (!email.value.trim()) return
   resetBusy.value = true
   try {
-    const { error: e } = await supabase.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: `${location.origin}/reset` })
+    const { error: e } = await supabase.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: `${location.origin}/reset`, captchaToken: captcha.value ?? undefined })
     if (e && !/rate limit/i.test(e.message)) throw e
     resetSent.value = true
-  } catch (e) { error.value = humanError(e) } finally { resetBusy.value = false }
+  } catch (e) { error.value = humanError(e) } finally { resetBusy.value = false; captchaBox.value?.reset() }
 }
 const busy = ref(false)
+// Bot check (Turnstile) for sign-in, sign-up and reset; a token is single-use, so reset after each try.
+const captcha = ref<string | null>(null)
+const captchaBox = ref<InstanceType<typeof CaptchaBox> | null>(null)
+const waitingForCheck = computed(() => captchaOn() && !captcha.value)
 const error = ref<string | null>(null)
 const phoneError = ref<string | null>(null)
 const confirmEmail = ref(false)
@@ -85,10 +91,10 @@ async function submit() {
   busy.value = true
   try {
     if (mode.value === 'signin') {
-      await auth.signIn(email.value.trim(), password.value)
+      await auth.signIn(email.value.trim(), password.value, captcha.value)
     } else {
       const chosen = locale.value
-      const result = await auth.signUp(email.value.trim(), password.value, fullName.value.trim(), e164)
+      const result = await auth.signUp(email.value.trim(), password.value, fullName.value.trim(), e164, captcha.value)
       // The box was ticked: record it now, or on the first sign-in when the email still needs confirming.
       if (result === 'confirm-email') { rememberPendingTerms(TERMS_VERSION); confirmEmail.value = true; return }
       try {
@@ -102,12 +108,15 @@ async function submit() {
         setLocale(chosen)
       }
     }
-    const next = typeof route.query.next === 'string' ? route.query.next : null
+    // Only a path inside the app: never '//host' or 'https://…' handed in through the link.
+    const raw = typeof route.query.next === 'string' ? route.query.next : null
+    const next = raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\') ? raw : null
     router.replace(next ?? homeFor(auth.role, auth.peekPendingInvite()))
   } catch (e) {
     error.value = humanError(e)
   } finally {
     busy.value = false
+    captchaBox.value?.reset()
   }
 }
 </script>
@@ -175,10 +184,11 @@ async function submit() {
             <p class="font-bold">{{ t('auth.reset.request.title') }}</p>
             <p v-if="!resetSent" class="text-sm leading-relaxed text-ink-2">{{ t('auth.reset.request.text') }}</p>
             <p v-else class="rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700" role="status" data-testid="reset-sent">{{ t('auth.reset.request.sent') }}</p>
-            <button v-if="!resetSent" type="button" class="btn btn-secondary btn-block" :disabled="resetBusy || !email.trim()" data-testid="reset-send" @click="sendReset"><Spinner v-if="resetBusy" /><template v-else>{{ t('auth.reset.request.submit') }}</template></button>
+            <button v-if="!resetSent" type="button" class="btn btn-secondary btn-block" :disabled="resetBusy || !email.trim() || waitingForCheck" data-testid="reset-send" @click="sendReset"><Spinner v-if="resetBusy" /><template v-else>{{ t('auth.reset.request.submit') }}</template></button>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg btn-block mt-1" :disabled="busy">
+          <CaptchaBox ref="captchaBox" v-model="captcha" />
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-1" :disabled="busy || waitingForCheck">
             <Spinner v-if="busy" />
             <template v-else>{{ mode === 'signin' ? t('auth.submit.signin') : t('auth.submit.signup') }}</template>
           </button>

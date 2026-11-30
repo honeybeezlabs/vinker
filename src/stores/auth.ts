@@ -153,20 +153,20 @@ export const useAuthStore = defineStore('auth', () => {
     })
   }
 
-  async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+  async function signIn(email: string, password: string, captchaToken?: string | null) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password, options: captchaToken ? { captchaToken } : undefined })
     if (error) throw error
     const { data } = await supabase.auth.getSession()
     session.value = data.session
     await onUserChanged()
   }
 
-  async function signUp(email: string, password: string, fullName: string, phone: string | null) {
+  async function signUp(email: string, password: string, fullName: string, phone: string | null, captchaToken?: string | null) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       // The language the person signed up in becomes their account language (see handle_new_user).
-      options: { data: { full_name: fullName, phone, locale: locale.value } },
+      options: { data: { full_name: fullName, phone, locale: locale.value }, ...(captchaToken ? { captchaToken } : {}) },
     })
     if (error) throw error
     if (!data.session) return 'confirm-email' as const

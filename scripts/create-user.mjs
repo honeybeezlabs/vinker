@@ -120,8 +120,13 @@ function client(keys) {
       method: 'POST', headers: admin, body: { email, password, email_confirm: true, user_metadata: meta },
     }),
     deleteUser: (id) => call(`${keys.url}/auth/v1/admin/users/${id}`, { method: 'DELETE', headers: admin }),
-    async signIn(email, password) {
-      const r = await call(`${keys.url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: keys.anon }, body: { email, password } })
+    // A one-time sign-in link minted with the server key and redeemed at once: no password crosses
+    // the wire again, and it works when the project demands a CAPTCHA for password sign-ins.
+    async signIn(email) {
+      const link = await call(`${keys.url}/auth/v1/admin/generate_link`, { method: 'POST', headers: admin, body: { type: 'magiclink', email } })
+      const tokenHash = link.hashed_token ?? link.properties?.hashed_token
+      if (!tokenHash) throw new Error('Could not mint a sign-in link for the new account')
+      const r = await call(`${keys.url}/auth/v1/verify`, { method: 'POST', headers: { apikey: keys.anon }, body: { type: 'magiclink', token_hash: tokenHash } })
       return r.access_token
     },
     insertAs: (token, table, row) => call(`${keys.url}/rest/v1/${table}`, { method: 'POST', headers: { apikey: keys.anon, Authorization: `Bearer ${token}` }, body: row }),
@@ -203,7 +208,7 @@ async function main() {
   const { password, generated } = await choosePassword(args.generate)
   const user = await api.createUser(email, password, { full_name: name, phone: phone ?? '', locale })
   try {
-    const token = await api.signIn(email, password)
+    const token = await api.signIn(email)
     if (role === 'instructor') {
       await api.rpc(token, 'setup_instructor', {
         p_full_name: name, p_phone: phone ?? '', p_lesson_minutes: Number(args.minutes ?? 40), p_days: DEFAULT_DAYS,

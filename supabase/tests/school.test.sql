@@ -112,7 +112,8 @@ insert into public.transactions (instructor_id, student_id, kind, amount, method
   ('30000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', 'payment', 300, 'cash');
 select results_eq($$ select charged, paid, balance from public.accounts() where student_id = '40000000-0000-4000-8000-000000000001' $$,
   $$ values (400.00, 300.00, -100.00) $$, 'charged for the lesson and the internal test, not the waived no-show');
-select is((public.monthly_report(current_date) ->> 'income')::numeric, 300::numeric, 'the monthly report sums payments');
+-- Israel's date, not the server's (UTC): near midnight they are in different months.
+select is((public.monthly_report((now() at time zone 'Asia/Jerusalem')::date) ->> 'income')::numeric, 300::numeric, 'the monthly report sums payments');
 select pg_temp.logout();
 
 select pg_temp.login('30000000-0000-4000-8000-000000000002');
