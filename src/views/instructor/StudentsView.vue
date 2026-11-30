@@ -122,9 +122,9 @@ async function openGeneralInvite() {
   <main class="screen">
     <TopBar :title="t('students.title')" :subtitle="subtitle">
       <template #end>
-        <button type="button" class="btn btn-secondary btn-icon" :aria-label="t('import.open')" data-testid="import-open" @click="importOpen = true"><FileSpreadsheet :size="20" /></button>
+        <button v-if="auth.may('students')" type="button" class="btn btn-secondary btn-icon" :aria-label="t('import.open')" data-testid="import-open" @click="importOpen = true"><FileSpreadsheet :size="20" /></button>
         <button type="button" class="btn btn-secondary btn-icon" :aria-label="t('students.generalInvite')" @click="openGeneralInvite"><Link2 :size="20" /></button>
-        <button type="button" class="btn btn-plate btn-icon" :aria-label="t('students.add')" @click="addOpen = true"><Plus :size="24" :stroke-width="2.6" /></button>
+        <button v-if="auth.may('students')" type="button" class="btn btn-plate btn-icon" :aria-label="t('students.add')" @click="addOpen = true"><Plus :size="24" :stroke-width="2.6" /></button>
       </template>
     </TopBar>
 
@@ -132,7 +132,7 @@ async function openGeneralInvite() {
       <p class="relative text-2xl font-bold">{{ t('students.welcome.title') }}</p>
       <p class="relative mt-1 text-sm text-white/70">{{ t('students.welcome.text') }}</p>
       <div class="relative mt-4 flex flex-wrap gap-2">
-        <button type="button" class="btn btn-plate btn-sm" @click="addOpen = true; welcome = false"><UserPlus :size="16" />{{ t('students.addMany') }}</button>
+        <button v-if="auth.may('students')" type="button" class="btn btn-plate btn-sm" @click="addOpen = true; welcome = false"><UserPlus :size="16" />{{ t('students.addMany') }}</button>
         <button type="button" class="btn btn-secondary btn-sm" data-testid="import-welcome" @click="importOpen = true; welcome = false"><FileSpreadsheet :size="16" />{{ t('import.fromExcel') }}</button>
       </div>
     </div>
@@ -210,7 +210,7 @@ async function openGeneralInvite() {
     <EmptyState v-else-if="rows.length" :title="t('students.empty.filteredTitle')" :text="t('students.empty.filteredText')" />
     <EmptyState v-else-if="!welcome" :title="t('students.empty.title')" :text="t('students.empty.text')">
       <div class="flex flex-wrap justify-center gap-2">
-        <button type="button" class="btn btn-plate btn-sm" @click="addOpen = true">{{ t('students.addMany') }}</button>
+        <button v-if="auth.may('students')" type="button" class="btn btn-plate btn-sm" @click="addOpen = true">{{ t('students.addMany') }}</button>
         <button type="button" class="btn btn-secondary btn-sm" data-testid="import-empty" @click="importOpen = true"><FileSpreadsheet :size="16" />{{ t('import.fromExcel') }}</button>
         <SampleDataButton />
       </div>

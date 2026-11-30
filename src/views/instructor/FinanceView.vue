@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Money: who owes, who is in credit, and every payment recorded.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { Plus, ChevronLeft, Download, MessageCircle, UserPlus, Settings } from '@lucide/vue'
 import { accounts, listStudents, listTransactions } from '@/lib/api'
 import { PAYMENT_METHODS, TRANSACTION_KINDS, balanceLabel, downloadText, formatMoney, toCsv } from '@/lib/domain'
@@ -23,6 +24,9 @@ const ledger = useAsync(() => 'i:accounts:ledger', () => listTransactions({ limi
 const students = useAsync(() => 'i:students', listStudents)
 
 const auth = useAuthStore()
+const router = useRouter()
+// An employee without the money permission has nothing to see here (the database returns nothing).
+watch(() => auth.may('money'), (ok) => { if (!ok) router.replace('/i/more') }, { immediate: true })
 const list = computed(() => rows.data.value ?? [])
 // What an empty screen should ask for: a student first, then a lesson price, then a payment.
 const noStudents = computed(() => students.ready.value && !students.data.value?.length)

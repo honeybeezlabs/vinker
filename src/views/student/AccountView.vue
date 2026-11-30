@@ -2,7 +2,7 @@
 // The student's own corner: their details, photo and spoken language, their instructor, the rules, feedback, privacy, install, sign out.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Phone, MessageCircle, LogOut, Share, SquarePlus, Camera, X, MessageSquareHeart, ChevronLeft } from '@lucide/vue'
+import { Phone, MessageCircle, LogOut, Camera, X, MessageSquareHeart, ChevronLeft } from '@lucide/vue'
 import { locale, t } from '@/i18n'
 import { updateMyDetails } from '@/lib/api'
 import { humanError } from '@/lib/errors'
@@ -18,6 +18,8 @@ import PrivacyCard from '@/components/pilot/PrivacyCard.vue'
 import FeedbackSheet from '@/components/pilot/FeedbackSheet.vue'
 import StudentDocsLink from '@/components/platform/StudentDocsLink.vue'
 import TourEntry from '@/components/tour/TourEntry.vue'
+import InstallCard from '@/components/device/InstallCard.vue'
+import DevicePermissionsCard from '@/components/device/DevicePermissionsCard.vue'
 import PhotoCropSheet from '@/components/ui/PhotoCropSheet.vue'
 import { loadPhotos, photoPathFor, photoUrl, removePhoto, updateMyProfile, uploadPhoto } from '@/lib/profile'
 import { SPOKEN_LANGUAGES, languageName } from '@/lib/translate'
@@ -34,8 +36,6 @@ const phoneError = ref<string | null>(null)
 const saving = ref(false)
 
 const dirty = computed(() => fullName.value.trim() !== (auth.profile?.full_name ?? '') || (normalizeIsraeliPhone(phone.value) ?? '') !== (auth.profile?.phone ?? '') || pickup.value.trim() !== (auth.student?.pickup_location ?? ''))
-const standalone = typeof window !== 'undefined' && (window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true)
-const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent)
 
 async function save() {
   phoneError.value = null
@@ -178,18 +178,13 @@ onMounted(() => { void ensure() })
     </button>
 
     <TourEntry role="student" class="fade-up-3 mb-8" />
+    <InstallCard class="fade-up-3 mb-8" />
+    <DevicePermissionsCard class="fade-up-3 mb-8" />
 
     <PreferencesCard class="fade-up-3 mb-8" />
 
     <PrivacyCard class="fade-up-3 mb-8" />
 
-    <section v-if="!standalone && isIos" class="fade-up-3 mb-8 rounded-2xl border border-line p-4">
-      <p class="font-bold">{{ t('student.account.install.title') }}</p>
-      <p class="mt-1 text-sm text-ink-2">
-        {{ t('student.account.install.tap') }} <Share :size="15" class="inline align-[-2px]" /> {{ t('student.account.install.share') }}
-        <SquarePlus :size="15" class="inline align-[-2px]" /> {{ t('student.account.install.add') }}
-      </p>
-    </section>
 
     <button type="button" class="btn btn-ghost btn-block" @click="signOut"><LogOut :size="18" />{{ t('student.account.signOut') }}</button>
 

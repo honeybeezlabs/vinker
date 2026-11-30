@@ -44,7 +44,8 @@
     "join_request": {
       "title": "{name} · בקשת הצטרפות",
       "body": "רוצה ללמוד: {category}"
-    }
+    },
+    "permissions_changed": "ההרשאות שלך עודכנו"
   },
   "offline": "אין חיבור לרשת. אפשר לעיין, אבל לא לקבוע שיעורים.",
   "countdown": {

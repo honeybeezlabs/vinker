@@ -260,11 +260,23 @@ async function sendSms(db: Db, row: OutboxRow): Promise<Outcome> {
 
 // ------------------------------------------------------------------ serve
 
+/** Constant-time string comparison, so the secret cannot be guessed from response timing. */
+function same(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b)
+  let diff = x.length ^ y.length
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0)
+  return diff === 0
+}
+
 Deno.serve(async (req) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   const url = Deno.env.get('SUPABASE_URL') ?? ''
   if (!serviceKey || !url) return Response.json({ error: 'missing_env' }, { status: 500 })
-  if (req.headers.get('authorization') !== `Bearer ${serviceKey}`) return Response.json({ error: 'forbidden' }, { status: 403 })
+  // Called by pg_cron (x-outbox-token, a shared secret kept in Vault and in the function's secrets)
+  // or by an operator with the service-role key.
+  const token = Deno.env.get('OUTBOX_TOKEN') ?? ''
+  const viaCron = !!token && same(req.headers.get('x-outbox-token') ?? '', token)
+  if (!viaCron && !same(req.headers.get('authorization') ?? '', `Bearer ${serviceKey}`)) return Response.json({ error: 'forbidden' }, { status: 403 })
 
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const { data, error } = await db.rpc('claim_outbox', { p_limit: BATCH })

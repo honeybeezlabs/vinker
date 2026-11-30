@@ -8,11 +8,12 @@ import { t } from '@/i18n'
 import { DELETION_DAYS, TERMS_VERSION } from '@/lib/legal'
 import { formatDate, israelDateTime } from '@/lib/time'
 
-const props = defineProps<{ doc: 'privacy' | 'terms'; compact?: boolean }>()
+const props = defineProps<{ doc: 'privacy' | 'terms' | 'accessibility'; compact?: boolean }>()
 
 const SECTIONS = {
   privacy: ['summary', 'who', 'collect', 'why', 'sees', 'storage', 'docs', 'outside', 'noads', 'pilot', 'retention', 'rights', 'minors', 'incidents', 'changes', 'contact'],
   terms: ['summary', 'service', 'account', 'instructors', 'students', 'docs', 'use', 'pilot', 'liability', 'ending', 'changes', 'law', 'contact'],
+  accessibility: ['summary', 'done', 'limits', 'contact', 'updated'],
 } as const
 
 type Block = { kind: 'p'; text: string } | { kind: 'ul'; items: string[] }
@@ -50,7 +51,7 @@ function jump(id: string) {
 <template>
   <article class="legal" :data-testid="`legal-${doc}`">
     <header v-if="!compact" class="cockpit fade-up mb-5 p-5">
-      <span class="tag tag-plate mb-3">{{ t('legal.draft.stamp') }}</span>
+      <span v-if="doc !== 'accessibility'" class="tag tag-plate mb-3">{{ t('legal.draft.stamp') }}</span>
       <h1 class="h1 text-white hyphens-auto [overflow-wrap:anywhere]">{{ t(`legal.${doc}.title`) }}</h1>
       <p class="mt-2 text-[0.9375rem] leading-relaxed text-white/75">{{ t(`legal.${doc}.lead`) }}</p>
       <div class="lane my-4" aria-hidden="true" />
@@ -58,7 +59,8 @@ function jump(id: string) {
     </header>
     <p v-else class="num mb-3 text-sm font-semibold text-muted">{{ versionLabel }}</p>
 
-    <aside class="draft fade-up-2 mb-6 flex gap-3 rounded-2xl p-4" role="note" data-testid="legal-draft">
+    <!-- The accessibility statement is not waiting on a lawyer; the privacy policy and terms are. -->
+    <aside v-if="doc !== 'accessibility'" class="draft fade-up-2 mb-6 flex gap-3 rounded-2xl p-4" role="note" data-testid="legal-draft">
       <FileWarning :size="22" class="mt-0.5 shrink-0" aria-hidden="true" />
       <div class="min-w-0">
         <p class="font-bold">{{ t('legal.draft.title') }}</p>

@@ -2,7 +2,7 @@
 // "Your privacy": download everything this account can read, ask for the account to be deleted
 // (the operator completes it within DELETION_DAYS; until then it can be cancelled), and the two documents.
 import { computed, onMounted, ref } from 'vue'
-import { ChevronLeft, Download, FileText, Scale, ShieldCheck, Trash2, Undo2 } from '@lucide/vue'
+import { ChevronLeft, Download, FileText, Scale, ShieldCheck, Accessibility, Trash2, Undo2 } from '@lucide/vue'
 import { t } from '@/i18n'
 import { DELETION_DAYS, TERMS_VERSION } from '@/lib/legal'
 import { cancelDeletion, collectMyData, downloadJson, myDeletionRequest, requestDeletion, type DeletionRequest } from '@/lib/pilot'
@@ -138,6 +138,11 @@ async function cancel() {
         <RouterLink to="/terms" class="row">
           <Scale :size="18" class="shrink-0 text-muted" aria-hidden="true" />
           <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold">{{ t('legal.terms.title') }}</span>
+          <ChevronLeft :size="18" class="dir-icon shrink-0 text-line-2" />
+        </RouterLink>
+        <RouterLink to="/accessibility" class="row" data-testid="accessibility-link">
+          <Accessibility :size="18" class="shrink-0 text-muted" aria-hidden="true" />
+          <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold">{{ t('legal.accessibility.title') }}</span>
           <ChevronLeft :size="18" class="dir-icon shrink-0 text-line-2" />
         </RouterLink>
       </nav>

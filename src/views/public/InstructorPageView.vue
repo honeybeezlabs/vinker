@@ -321,6 +321,7 @@ function toForm() {
           <span>{{ t('publicPage.page.poweredBy', { app: t('common.appName') }) }}</span>
         </RouterLink>
         <RouterLink to="/auth" class="text-xs font-semibold text-ink-2 underline underline-offset-2">{{ t('publicPage.page.ownPage') }}</RouterLink>
+        <RouterLink to="/accessibility" class="text-xs text-muted underline underline-offset-2">{{ t('legal.accessibility.title') }}</RouterLink>
       </footer>
     </main>
 

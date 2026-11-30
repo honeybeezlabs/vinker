@@ -34,6 +34,10 @@ onUnmounted(() => { document.title = t('ui.meta.title') })
         <span class="min-w-0 flex-1 font-bold">{{ t('legal.terms.title') }}</span>
         <ChevronLeft :size="18" class="dir-icon shrink-0 text-muted" />
       </RouterLink>
+      <RouterLink to="/accessibility" class="card card-press flex items-center gap-3 p-4">
+        <span class="min-w-0 flex-1 font-bold">{{ t('legal.accessibility.title') }}</span>
+        <ChevronLeft :size="18" class="dir-icon shrink-0 text-muted" />
+      </RouterLink>
       <RouterLink to="/" class="btn btn-secondary btn-block mt-2">{{ t('legal.home') }}</RouterLink>
     </footer>
   </main>

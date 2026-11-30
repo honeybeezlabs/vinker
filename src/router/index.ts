@@ -11,6 +11,7 @@ const router = createRouter({
     { path: '/join/:token', name: 'join', component: () => import('@/views/auth/JoinView.vue') },
     { path: '/reset', name: 'reset', component: () => import('@/views/auth/ResetPasswordView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('@/views/legal/PrivacyView.vue') },
+    { path: '/accessibility', name: 'accessibility', component: () => import('@/views/legal/AccessibilityView.vue') },
     { path: '/terms', name: 'terms', component: () => import('@/views/legal/TermsView.vue') },
     { path: '/t/:slug', name: 'instructor-page', component: () => import('@/views/public/InstructorPageView.vue') },
     { path: '/school/:token', name: 'join-school', component: () => import('@/views/school/JoinSchoolView.vue') },

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Profile and prices, booking rules, weekly hours, blocked periods, the curriculum by vehicle track.
 import TourEntry from '@/components/tour/TourEntry.vue'
+import InstallCard from '@/components/device/InstallCard.vue'
+import DevicePermissionsCard from '@/components/device/DevicePermissionsCard.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
 import { useRouter } from 'vue-router'
@@ -43,6 +45,8 @@ const diary = auth.currentInstructor
 const prices = ref({ lesson_price: Number(diary?.lesson_price ?? 0), test_price: Number(diary?.test_price ?? 0) })
 // An employee does not set their own prices: the school does (the owner, acting for them, can).
 const pricesLocked = computed(() => auth.employedAt !== null && !auth.acting)
+// The school owner can turn an employee's own settings off; the database refuses the writes too.
+const settingsLocked = computed(() => !auth.may('settings'))
 const skills = ref<Skill[]>([])
 const newSkill = ref('')
 const newArea = ref('')
@@ -187,7 +191,10 @@ onMounted(load)
       <button v-else type="button" class="btn btn-secondary mt-3 w-full" :disabled="saving === 'prices'" @click="savePrices"><Spinner v-if="saving === 'prices'" /><template v-else>{{ t('settings.prices.save') }}</template></button>
     </section>
 
-    <section class="mb-7">
+    <p v-if="settingsLocked" class="mb-4 flex items-center gap-2 rounded-xl bg-paper-2 px-3 py-2.5 text-sm font-semibold text-ink-2" data-testid="settings-locked">
+      <Lock :size="15" class="shrink-0" /><span class="clamp-2">{{ t('team.perms.settingsLocked', { school: auth.employedAt || t('team.employee.aSchool') }) }}</span>
+    </p>
+    <section class="mb-7" :inert="settingsLocked || undefined" :class="{ 'opacity-60': settingsLocked }">
       <h2 class="h2 mb-1">{{ t('settings.rules.title') }}</h2>
       <p class="mb-3 text-sm text-muted">{{ t('settings.rules.hint') }}</p>
       <div class="card divide-y divide-line">
@@ -206,7 +213,7 @@ onMounted(load)
       <button type="button" class="btn btn-secondary mt-3 w-full" :disabled="saving === 'rules'" @click="saveRules"><Spinner v-if="saving === 'rules'" /><template v-else>{{ t('settings.rules.save') }}</template></button>
     </section>
 
-    <section class="mb-7">
+    <section class="mb-7" :inert="settingsLocked || undefined" :class="{ 'opacity-60': settingsLocked }">
       <h2 class="h2 mb-2">{{ t('settings.hours.title') }}</h2>
       <WorkingHoursEditor v-model="days" />
       <button type="button" class="btn btn-secondary mt-3 w-full" :disabled="saving === 'hours'" @click="saveHours"><Spinner v-if="saving === 'hours'" /><template v-else>{{ t('settings.hours.save') }}</template></button>
@@ -264,6 +271,8 @@ onMounted(load)
     </template>
 
     <TourEntry v-if="!auth.acting" role="instructor" class="mb-7" />
+    <InstallCard v-if="!auth.acting" class="mb-7" />
+    <DevicePermissionsCard v-if="!auth.acting" class="mb-7" />
 
     <section class="mb-7 grid gap-2">
       <button type="button" class="btn btn-secondary btn-block" @click="openInvite"><Link2 :size="18" />{{ t('settings.invite') }}</button>

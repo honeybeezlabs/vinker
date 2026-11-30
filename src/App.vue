@@ -10,6 +10,7 @@ import ToastHost from '@/components/ui/ToastHost.vue'
 import TermsBanner from '@/components/pilot/TermsBanner.vue'
 import SplashScreen from '@/components/ui/SplashScreen.vue'
 import AppTour from '@/components/tour/AppTour.vue'
+import InstallNudge from '@/components/device/InstallNudge.vue'
 
 const route = useRoute()
 const transition = ref('fade')
@@ -37,6 +38,7 @@ watch(() => route.fullPath, (to, from) => {
   </RouterView>
   <TermsBanner />
   <ToastHost />
+  <InstallNudge />
   <AppTour />
   <SplashScreen />
 </template>

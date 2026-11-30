@@ -41,3 +41,26 @@ export async function mySchoolName(): Promise<string | null> {
   const row = maybe(await supabase.from('schools').select('name').limit(1).maybeSingle())
   return row?.name ?? null
 }
+
+// ---- employee permissions (owner sets; the database enforces) ----------------------------------
+export type Permission = 'money' | 'students' | 'settings'
+export type Permissions = Record<Permission, boolean>
+export const PERMISSIONS: readonly Permission[] = ['money', 'students', 'settings']
+const ALL: Permissions = { money: true, students: true, settings: true }
+
+export async function myPermissions(): Promise<Permissions> {
+  const { data, error } = await supabase.rpc('my_permissions')
+  if (error || !data) return { ...ALL }
+  return { ...ALL, ...(data as Partial<Permissions>) }
+}
+
+export async function teamPermissions(): Promise<Record<string, Permissions>> {
+  const { data, error } = await supabase.rpc('team_permissions')
+  if (error) throw error
+  return Object.fromEntries((data ?? []).map((r) => [r.instructor_id, { ...ALL, ...(r.permissions as Partial<Permissions>) }]))
+}
+
+export async function setEmployeePermissions(instructorId: string, perms: Permissions): Promise<void> {
+  const { error } = await supabase.rpc('set_employee_permissions', { p_instructor_id: instructorId, p_permissions: perms })
+  if (error) throw error
+}

@@ -5,7 +5,7 @@
 // The owner also sees each member's month.
 import { computed, ref, watch, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Pencil, Link2, Copy, Check, Share2, MessageCircle, UserMinus, Phone, LogOut, Users, ChevronLeft, CalendarCog, Handshake, BriefcaseBusiness, UsersRound } from '@lucide/vue'
+import { Pencil, Link2, Copy, Check, Share2, MessageCircle, UserMinus, Phone, LogOut, Users, ChevronLeft, CalendarCog, Handshake, BriefcaseBusiness, UsersRound, ShieldCheck } from '@lucide/vue'
 import { t } from '@/i18n'
 import { createSchool, leaveSchool, renameSchool, schoolInviteUrl, schoolOverview, type SchoolOverview } from '@/lib/platform'
 import { releaseEmployee, teamInvite } from '@/lib/team'
@@ -26,6 +26,7 @@ import VehiclePlate from '@/components/ui/VehiclePlate.vue'
 import VehicleKindIcon from '@/components/instructor/VehicleKindIcon.vue'
 import ClassBadge from '@/components/instructor/ClassBadge.vue'
 import VehicleBoard from '@/components/instructor/VehicleBoard.vue'
+import EmployeePermissionsSheet from '@/components/team/EmployeePermissionsSheet.vue'
 
 type Member = SchoolOverview['members'][number]
 
@@ -39,6 +40,7 @@ const s = computed(() => school.data.value ?? null)
 const members = computed(() => s.value?.members ?? [])
 const vehicles = computed(() => s.value?.vehicles ?? [])
 const isOwner = computed(() => !!s.value?.is_owner)
+const permsFor = ref<Member | null>(null)
 const validName = (n: string) => n.trim().length >= 2 && n.trim().length <= 80
 
 // ---- no school yet: open one
@@ -271,6 +273,9 @@ const sinceLabel = (m: Member) => t('school.members.since', { date: formatDate(m
             </div>
             <!-- an employee: the owner runs their diary, or lets them go independent -->
             <div v-if="isOwner && isEmployee(m)" class="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" class="btn btn-secondary btn-sm col-span-2 h-auto min-h-9 whitespace-normal text-center leading-tight" data-testid="member-perms" @click="permsFor = m">
+                <ShieldCheck :size="16" />{{ t('team.perms.button') }}
+              </button>
               <button type="button" class="btn btn-plate btn-sm h-auto min-h-9 whitespace-normal text-center leading-tight" :aria-label="t('team.school.manageAria', { name: m.full_name })" data-testid="member-manage" @click="manage(m)">
                 <CalendarCog :size="16" />{{ t('team.school.manage') }}
               </button>
@@ -381,6 +386,7 @@ const sinceLabel = (m: Member) => t('school.members.since', { date: formatDate(m
       :open="leaveOpen" :title="t('school.leave.title', { school: s?.name ?? '' })" :text="t('school.leave.text')"
       :confirm-label="t('school.leave.confirm')" danger :busy="leaving" @close="leaveOpen = false" @confirm="confirmLeave"
     />
+    <EmployeePermissionsSheet :member="permsFor" @close="permsFor = null" />
   </main>
 </template>
 

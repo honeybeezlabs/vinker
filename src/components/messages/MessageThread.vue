@@ -2,6 +2,7 @@
 // One conversation between a student and their instructor. Mine sit at the inline end on
 // asphalt; theirs on white with a translate action. Days are separated, the composer stays
 // pinned above the dock, new messages arrive live, and opening the thread reads it.
+import DictateButton from '@/components/device/DictateButton.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { SendHorizontal, CheckCheck, Check } from '@lucide/vue'
 import { isRtl, t } from '@/i18n'
@@ -160,6 +161,7 @@ function onKey(e: KeyboardEvent) {
         class="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-[0.9375rem] leading-snug outline-none"
         data-testid="message-input" @input="grow" @keydown="onKey"
       />
+      <DictateButton v-model="draft" :max="MAX_MESSAGE" />
       <button type="submit" class="btn btn-plate btn-icon shrink-0" :disabled="!canSend" :aria-label="sending ? t('messages.sending') : t('messages.send')" data-testid="message-send">
         <SendHorizontal :size="20" :class="isRtl ? '-scale-x-100' : ''" />
       </button>

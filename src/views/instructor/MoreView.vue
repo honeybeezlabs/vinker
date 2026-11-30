@@ -41,7 +41,7 @@ const items = computed(() => [
   { to: '/i/vehicles', icon: vehicleIcon.value, title: t('more.vehicles.title'), text: vehicleHint.value.text, tone: vehicleHint.value.tone },
   ...(auth.isTeamOwner ? [{ to: '/i/team', icon: UsersRound, title: t('team.day.entry.title'), text: t('team.day.entry.text'), tone: 'muted' }] : []),
   { to: '/i/school', icon: School, title: school.data.value?.name ?? t('more.school.title'), text: school.data.value ? t('more.school.members', { count: school.data.value.members?.length ?? 1 }) : t('more.school.text'), tone: 'muted' },
-  { to: '/i/finance', icon: Banknote, title: t('more.finance.title'), text: debt.value ? t('more.finance.owed', { amount: formatMoney(debt.value) }) : t('more.finance.text'), tone: debt.value ? 'danger' : 'muted' },
+  ...(auth.may('money') ? [{ to: '/i/finance', icon: Banknote, title: t('more.finance.title'), text: debt.value ? t('more.finance.owed', { amount: formatMoney(debt.value) }) : t('more.finance.text'), tone: debt.value ? 'danger' : 'muted' }] : []),
   { to: '/i/reports', icon: ChartNoAxesColumn, title: t('more.reports.title'), text: t('more.reports.text'), tone: 'muted' },
   { to: '/i/notifications', icon: Bell, title: t('more.notifications.title'), text: t('more.notifications.text'), tone: 'muted' },
   { to: '/i/settings', icon: Settings, title: t('more.settings.title'), text: t('more.settings.text'), tone: 'muted' },

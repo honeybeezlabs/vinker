@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { Session } from '@supabase/supabase-js'
 import type { RouteLocationRaw } from 'vue-router'
 import { getActingInstructor, setActingInstructor, supabase, type Instructor, type Profile, type Student } from '@/lib/supabase'
-import { myTeam, mySchoolName, type TeamMember } from '@/lib/team'
+import { myTeam, myPermissions, type Permission, type Permissions, mySchoolName, type TeamMember } from '@/lib/team'
 import { invalidate } from '@/composables/useAsync'
 import { LOCALES, locale, setLocale, type Locale } from '@/i18n'
 
@@ -26,6 +26,8 @@ export const useAuthStore = defineStore('auth', () => {
   const schoolName = ref<string | null>(null)
   const actingId = ref<string | null>(null)
   const actingInstructor = ref<Instructor | null>(null)
+  // What an employed instructor may do in their own app (the owner decides; the database enforces).
+  const perms = ref<Permissions>({ money: true, students: true, settings: true })
 
   const userId = computed(() => session.value?.user.id ?? null)
   /** The instructor whose diary the screens show: the employee while acting, otherwise me. */
@@ -33,6 +35,7 @@ export const useAuthStore = defineStore('auth', () => {
   /** That instructor's row (prices, rules, defaults). */
   const currentInstructor = computed(() => (actingId.value ? actingInstructor.value : instructor.value))
   const acting = computed(() => !!actingId.value)
+  const may = (p: Permission) => acting.value || perms.value[p]
   const actingName = computed(() => team.value.find((m) => m.instructor_id === actingId.value)?.full_name ?? '')
   /** I own a school with at least one employee: the team switch and the team day are mine. */
   const isTeamOwner = computed(() => team.value.length > 1 && team.value[0]?.role === 'owner')
@@ -70,9 +73,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function loadTeam() {
     if (!instructor.value) { team.value = []; schoolName.value = null; return }
-    const [rows, name] = await Promise.all([myTeam(), mySchoolName().catch(() => null)])
+    const [rows, name, p] = await Promise.all([myTeam(), mySchoolName().catch(() => null), myPermissions()])
     team.value = rows
     schoolName.value = name
+    perms.value = p
   }
 
   async function loadActing() {
@@ -201,7 +205,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     session, profile, instructor, student, ready, userId, role, firstName,
-    team, schoolName, actingId, actingInstructor, instructorId, currentInstructor, acting, actingName, isTeamOwner, employees, employedAt,
+    team, schoolName, perms, may, actingId, actingInstructor, instructorId, currentInstructor, acting, actingName, isTeamOwner, employees, employedAt,
     init, loadContext, loadTeam, startActing, stopActing, signIn, signUp, signOut,
     setPendingInvite, takePendingInvite, peekPendingInvite,
   }

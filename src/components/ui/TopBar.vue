@@ -6,10 +6,13 @@ import { useRouter } from 'vue-router'
 import { t } from '@/i18n'
 defineProps<{ title?: string; subtitle?: string; back?: boolean | string }>()
 const router = useRouter()
+// Back means "where I came from": the in-app history entry Vue Router records (history.state.back).
+// The `back` path is only the fallback for a screen opened cold (a link, a notification, a reload),
+// so a student file opened from Today returns to Today, not to the student list.
 function goBack(to: boolean | string | undefined) {
-  if (typeof to === 'string') router.push(to)
-  else if (window.history.length > 1) router.back()
-  else router.push('/')
+  const cameFrom = (window.history.state as { back?: string | null } | null)?.back
+  if (cameFrom) router.back()
+  else router.replace(typeof to === 'string' ? to : '/')
 }
 </script>
 

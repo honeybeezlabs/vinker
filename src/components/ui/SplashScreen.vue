@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import AppLogo from '@/components/ui/AppLogo.vue'
 
 const SEEN = 'winker:splash'
-const PUBLIC = /^\/(t|privacy|terms|reset|join|school)(\/|$)/
+const PUBLIC = /^\/(t|privacy|terms|accessibility|reset|join|school)(\/|$)/
 const auth = useAuthStore()
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const show = ref(!sessionStorage.getItem(SEEN) && !PUBLIC.test(location.pathname))

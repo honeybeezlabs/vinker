@@ -551,14 +551,14 @@ isOneToOne: false
                   ]
                 },"school_members": {
                   Row: {
-                    "instructor_id": string,"joined_at": string,"role": string,"school_id": string
+                    "instructor_id": string,"joined_at": string,"permissions": NonNullable<Json>,"role": string,"school_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "instructor_id": string,"joined_at"?: string,"role"?: string,"school_id": string
+                    "instructor_id": string,"joined_at"?: string,"permissions"?: NonNullable<Json>,"role"?: string,"school_id": string
                   }
                   Update: {
-                    "instructor_id"?: string,"joined_at"?: string,"role"?: string,"school_id"?: string
+                    "instructor_id"?: string,"joined_at"?: string,"permissions"?: NonNullable<Json>,"role"?: string,"school_id"?: string
                   }
                   Relationships: [
                     {
@@ -1134,6 +1134,9 @@ isOneToOne: false
 "monthly_report":
 { Args: { "p_month": string }; Returns: Json
                            },
+"my_permissions":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_team":
 { Args: Record<PropertyKey, never>; Returns: {
               "full_name": string,"instructor_id": string,"is_me": boolean,"role": string
@@ -1243,6 +1246,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"set_employee_permissions":
+{ Args: { "p_instructor_id": string,"p_permissions": Json }; Returns: Json
+                           },
 "setup_instructor":
 { Args: { "p_days": Json,"p_full_name": string,"p_lesson_minutes": number,"p_lesson_price"?: number,"p_phone": string,"p_vehicle_name"?: string,"p_vehicle_plate"?: string }; Returns: {
               "allow_double": boolean,
@@ -1319,6 +1325,11 @@ isOneToOne: false
 "team_day":
 { Args: { "p_day": string }; Returns: {
               "ends_at": string,"instructor_id": string,"instructor_name": string,"kind": string,"lesson_id": string,"starts_at": string,"status": string,"student_id": string,"student_name": string,"vehicle_name": string
+            }[]
+                           },
+"team_permissions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "instructor_id": string,"permissions": Json
             }[]
                            },
 "update_my_details":

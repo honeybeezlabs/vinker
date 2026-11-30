@@ -217,6 +217,11 @@ async function submit() {
           </div>
         </nav>
       </template>
+      <nav class="legal-links mt-8 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-semibold text-muted" :aria-label="t('legal.seeAlso')">
+        <RouterLink to="/privacy" class="underline underline-offset-2">{{ t('legal.privacy.title') }}</RouterLink>
+        <RouterLink to="/terms" class="underline underline-offset-2">{{ t('legal.terms.title') }}</RouterLink>
+        <RouterLink to="/accessibility" class="underline underline-offset-2" data-testid="footer-accessibility">{{ t('legal.accessibility.title') }}</RouterLink>
+      </nav>
     </main>
     <LegalSheet :open="!!reading" :doc="reading ?? 'terms'" @close="reading = null" />
   </div>

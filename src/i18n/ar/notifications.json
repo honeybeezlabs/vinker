@@ -46,7 +46,8 @@
     "join_request": {
       "title": "{name} · طلب انضمام",
       "body": "الرخصة المطلوبة: {category}"
-    }
+    },
+    "permissions_changed": "تم تحديث صلاحياتك"
   },
   "offline": "لا يوجد اتصال بالشبكة. يمكنك التصفح، لكن لا يمكن حجز الدروس.",
   "countdown": {

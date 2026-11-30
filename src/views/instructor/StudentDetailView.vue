@@ -93,7 +93,7 @@ const tabs = computed(() => [
   { key: 'lessons' as const, label: t('studentFile.tabs.lessons'), badge: upcoming.value.length },
   { key: 'skills' as const, label: t('studentFile.tabs.skills') },
   { key: 'test' as const, label: t('studentFile.tabs.test'), badge: openReqs.value },
-  { key: 'money' as const, label: t('studentFile.tabs.money') },
+  ...(auth.may('money') ? [{ key: 'money' as const, label: t('studentFile.tabs.money') }] : []),
   { key: 'docs' as const, label: t('studentFile.tabs.docs') },
   { key: 'notes' as const, label: t('studentFile.tabs.notes'), badge: notes.data.value?.length },
 ])
@@ -318,7 +318,7 @@ async function remove() {
       </div>
 
       <!-- ============ money -->
-      <div v-else-if="tab === 'money'" :key="'money'" class="grid gap-4">
+      <div v-else-if="tab === 'money' && auth.may('money')" :key="'money'" class="grid gap-4">
         <section class="grid grid-cols-3 overflow-hidden rounded-[1.25rem] bg-asphalt text-center text-white" style="box-shadow: var(--shadow-ink)">
           <div class="px-2 py-4"><p class="num text-xl font-bold">{{ formatMoney(o?.account.charged) }}</p><p class="mt-0.5 text-[0.6875rem] font-bold text-white/55">{{ t('studentFile.money.charged') }}</p></div>
           <div class="border-x border-white/10 px-2 py-4"><p class="num text-xl font-bold">{{ formatMoney(o?.account.paid) }}</p><p class="mt-0.5 text-[0.6875rem] font-bold text-white/55">{{ t('studentFile.money.paid') }}</p></div>

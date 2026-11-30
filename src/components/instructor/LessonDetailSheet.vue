@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Tap a lesson: who, where, which vehicle (car, motorcycle, truck, bus or tractor). After it starts: did they show, how it went,
 // the result of a test, a summary the student reads, and a private note.
+import DictateButton from '@/components/device/DictateButton.vue'
 import { computed, ref, watch, type Component } from 'vue'
 import { Phone, MessageCircle, CalendarClock, XCircle, CarFront, Motorbike, Truck, BusFront, Tractor, MapPin, Check, UserX, NotebookPen, BellRing, Send } from '@lucide/vue'
 import { isRtl, t } from '@/i18n'
@@ -145,7 +146,8 @@ async function doCancel() {
         <div v-if="l.status === 'scheduled'" class="field">
           <label class="field-label" for="lesson-summary">{{ t('lessonDetail.summaryLabel') }} <span class="font-normal text-muted">· {{ t('lessonDetail.summaryHint') }}</span></label>
           <textarea id="lesson-summary" v-model="summary" class="input min-h-20 resize-y py-3" :placeholder="t('lessonDetail.summaryPlaceholder')" maxlength="2000" />
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <DictateButton v-model="summary" :max="2000" />
             <button type="button" class="btn btn-secondary btn-sm" :disabled="busy === 'summary' || summary.trim() === (l.summary ?? '')" @click="saveSummary"><Spinner v-if="busy === 'summary'" /><template v-else>{{ t('lessonDetail.saveSummary') }}</template></button>
             <button v-if="l.summary?.trim() && summary.trim() === l.summary.trim()" type="button" class="btn btn-ghost btn-sm" data-testid="lesson-send-summary" @click="openQuick('summary')"><Send :size="15" :class="{ '-scale-x-100': isRtl }" />{{ t('quick.lesson.sendSummary') }}</button>
           </div>
