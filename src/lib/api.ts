@@ -205,6 +205,21 @@ export async function updateInstructorRules(id: string, patch: { lesson_minutes?
   return unwrap(await supabase.from('instructors').update(patch).eq('id', id).select().single())
 }
 
+// ---- business number (ח.פ / עוסק מורשה): its own table, the instructor's eyes only -------------
+
+export async function getMyBusiness(uid: string): Promise<{ business_id: string; verified_at: string | null } | null> {
+  return maybe(await supabase.from('instructor_business').select('business_id, verified_at').eq('instructor_id', uid).maybeSingle())
+}
+
+/** Saves, changes or (with null) removes the number. The database refuses a wrong check digit. */
+export async function saveMyBusiness(uid: string, businessId: string | null): Promise<void> {
+  if (!businessId) { unwrap(await supabase.from('instructor_business').delete().eq('instructor_id', uid).select()); return }
+  const existing = await getMyBusiness(uid)
+  if (existing?.business_id === businessId) return
+  if (existing) unwrap(await supabase.from('instructor_business').update({ business_id: businessId }).eq('instructor_id', uid).select())
+  else unwrap(await supabase.from('instructor_business').insert({ instructor_id: uid, business_id: businessId }).select())
+}
+
 export async function updateProfile(id: string, patch: { full_name?: string; phone?: string | null }) {
   return unwrap(await supabase.from('profiles').update(patch).eq('id', id).select().single())
 }

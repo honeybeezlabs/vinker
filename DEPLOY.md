@@ -282,7 +282,7 @@ password. They confirm the email and land in onboarding. Check them in the first
 
 ```bash
 # an instructor (default hours Sun-Thu 08:00-20:00, Fri 08:00-13:00; they change it in settings)
-npm run user:create -- --env <keys file> --role instructor --email dana@example.com --name "דנה לוי" --phone 0521234567 --price 180
+npm run user:create -- --env <keys file> --role instructor --email dana@example.com --name "דנה לוי" --phone 0521234567 --price 180 --business-id 123456782
 # an employed instructor or a partner in an existing school
 npm run user:create -- --env <keys file> --role instructor --email avi@example.com --name "אבי גולן" --school-owner dana@example.com --as employee
 # a student of an instructor
@@ -292,7 +292,8 @@ npm run user:create -- --env <keys file> --role student --email noa@example.com 
 The keys file holds the project URL (or `supabase_project_id`), the browser key and the **server key**
 (`SUPABASE_SECRET_KEY` / `supabase_secret_key`). Keep that file on your own machine; it is never part of the app.
 The password is typed twice and never shown, or `--generate` prints a strong one once on the terminal. Nothing is
-saved. If a step fails, the half-made account is deleted, so the command can simply run again. The person accepts the
+saved. If a step fails, the half-made account is deleted, so the command can simply run again. `--business-id` (ח.פ / עוסק מורשה) is checked against the Israeli check digit before anything is created and is
+stored in `instructor_business`, readable by that instructor only. The person accepts the
 terms on first sign-in, and the welcome tour starts on their home screen.
 
 Prefer self sign-up over the dashboard's **Invite user**. If you do invite or create someone, they set their own password

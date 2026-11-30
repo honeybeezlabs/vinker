@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // scripts/create-user.mjs: the pieces that decide what gets sent before anything is created.
 import { describe, expect, it } from 'vitest'
-import { generatePassword, normalizePhone, parseArgs, parseEnvFile, resolveKeys } from '../../scripts/create-user.mjs'
+import { generatePassword, normalizeBusinessId, normalizePhone, parseArgs, parseEnvFile, resolveKeys } from '../../scripts/create-user.mjs'
 
 describe('create-user arguments', () => {
   it('reads --key value pairs and the two bare flags', () => {
@@ -50,5 +50,17 @@ describe('generated passwords', () => {
   })
   it('do not repeat', () => {
     expect(new Set(Array.from({ length: 200 }, () => generatePassword())).size).toBe(200)
+  })
+})
+
+describe('business IDs', () => {
+  it('keeps a valid number as nine digits, padding a short one', () => {
+    expect(normalizeBusinessId('208854331')).toBe('208854331')
+    expect(normalizeBusinessId('0000-0018')).toBe('000000018')
+    expect(normalizeBusinessId(undefined)).toBeNull()
+  })
+  it('refuses a wrong check digit or a wrong length before any account exists', () => {
+    expect(() => normalizeBusinessId('208854332')).toThrow('check digit')
+    expect(() => normalizeBusinessId('1234')).toThrow('5 to 9 digits')
   })
 })

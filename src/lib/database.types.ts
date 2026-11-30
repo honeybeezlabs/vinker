@@ -177,6 +177,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"instructor_business": {
+                  Row: {
+                    "business_id": string,"created_at": string,"instructor_id": string,"updated_at": string,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"instructor_id": string,"updated_at"?: string,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"instructor_id"?: string,"updated_at"?: string,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "instructor_business_instructor_id_fkey"
+      columns: ["instructor_id"]
+isOneToOne: true
+      referencedRelation: "instructors"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"instructor_pages": {
                   Row: {
                     "about": string | null,"area": string | null,"created_at": string,"enabled": boolean,"headline": string | null,"instructor_id": string,"show_price": boolean,"slug": string

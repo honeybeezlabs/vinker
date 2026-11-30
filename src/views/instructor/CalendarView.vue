@@ -136,7 +136,8 @@ const KIND_TONE: Record<string, string> = {
   internal_test: 'border-info bg-info-100 text-[#1d3fa3]',
 }
 // A week column is ~26px at 360px wide: on the hour the grid lines already say ':00', so show just the hour.
-const gridTime = (iso: string) => formatTime(iso).replace(/^0/, '').replace(/:00$/, '')
+// A week column is ~2.4rem wide at 360px: "16:40" does not fit, so minutes ride small and raised (16⁴⁰).
+const gridTime = (iso: string) => { const [h, m] = formatTime(iso).split(':'); return { h: String(Number(h)), m: m === '00' ? '' : m } }
 const toneOf = (k: string) => KIND_TONE[k] ?? 'border-brand bg-brand-100 text-brand-900'
 const openStop = (s: Stop) => (detail.value = dayLessons.value.find((l) => l.id === s.id) ?? null)
 const today = todayKey()
@@ -227,7 +228,7 @@ onUnmounted(() => window.clearInterval(nowTimer))
             <div v-for="(h, i) in hourLabels" :key="h" class="absolute inset-x-0 border-t border-line/70" :style="{ top: `${(i / hourLabels.length) * 100}%` }" />
             <div v-for="b in weekBlocks(k)" :key="b.id" class="absolute inset-x-0.5 rounded bg-paper-2" :style="{ top: `${Math.max(0, topPct(clampBlock(b, k).s))}%`, height: `${Math.min(100, heightPct(clampBlock(b, k).s, clampBlock(b, k).e))}%`, backgroundImage: 'repeating-linear-gradient(135deg, transparent 0 4px, rgb(20 32 28 / 0.06) 4px 6px)' }" />
             <button v-for="l in weekLessons(k)" :key="l.id" type="button" class="absolute inset-x-0.5 overflow-hidden rounded-md border-s-[3px] px-1 py-0.5 text-start leading-tight transition-transform active:scale-95" :class="toneOf(l.kind)" :style="{ top: `${topPct(l.starts_at)}%`, minHeight: '2.25rem', height: `${heightPct(l.starts_at, l.ends_at)}%` }" :aria-label="t('calendar.weekLessonAria', { name: l.student?.full_name ?? '', time: formatTime(l.starts_at) })" @click.stop="detail = l">
-              <span class="block text-[0.625rem] font-bold tabular-nums tracking-tight">{{ gridTime(l.starts_at) }}</span>
+              <span class="block whitespace-nowrap text-[0.625rem] font-bold tabular-nums tracking-tight"><bdi dir="ltr">{{ gridTime(l.starts_at).h }}<sup v-if="gridTime(l.starts_at).m" class="ms-px text-[0.5rem] font-semibold">{{ gridTime(l.starts_at).m }}</sup></bdi></span>
               <span class="block truncate text-[0.625rem]">{{ l.student?.full_name?.split(' ')[0] }}</span>
             </button>
             <div v-if="k === today && nowPct >= 0 && nowPct <= 100" class="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-danger" :style="{ top: `${nowPct}%` }" aria-hidden="true">

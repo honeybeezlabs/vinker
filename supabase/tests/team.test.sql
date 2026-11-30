@@ -60,7 +60,8 @@ select is((select instructor_id from public.lessons where student_id = 'e2000000
 select is((select price from public.lessons where student_id = 'e2000000-0000-4000-8000-000000000001'), 180.00, 'at the employee''s price');
 select lives_ok($$ update public.instructors set lesson_price = 185 where id = 'e0000000-0000-4000-8000-000000000002' $$, 'the owner sets the employee''s price');
 select is((select count(*)::int from public.readiness_report()), 2, 'the readiness report is the employee''s');
-select ok((public.monthly_report(date_trunc('month', now())::date) ->> 'planned')::int >= 1, 'the monthly report is the employee''s');
+-- The month of the lesson just booked (tomorrow), not of today: on the last day of a month they differ.
+select ok((public.monthly_report(date_trunc('month', (now() at time zone 'Asia/Jerusalem')::date + 1)::date) ->> 'planned')::int >= 1, 'the monthly report is the employee''s');
 select pg_temp.logout();
 select is((select count(*)::int from public.notifications where recipient_id = 'e0000000-0000-4000-8000-000000000002' and kind = 'lesson_booked'), 1,
   'the employee hears that the school booked in their diary');

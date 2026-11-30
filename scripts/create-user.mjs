@@ -5,7 +5,7 @@
 // bits an instructor would do by hand (adding the student, writing the invite) use the server key.
 //
 //   npm run user:create -- --env <file> --role instructor --email a@b.co --name "דנה לוי" [--phone 0521234567]
-//        [--price 180] [--minutes 40] [--locale he|ar|ru] [--school-owner owner@x.co --as employee|partner]
+//        [--price 180] [--minutes 40] [--locale he|ar|ru] [--business-id 123456782] [--school-owner owner@x.co --as employee|partner]
 //   npm run user:create -- --env <file> --role student --email s@b.co --name "נועה כהן" --instructor a@b.co
 //        [--phone …] [--class B] [--locale …]
 //   (--app <url> only changes the sign-in address printed at the end.)
@@ -23,7 +23,7 @@ import { randomInt } from 'node:crypto'
 import { homedir } from 'node:os'
 
 const USAGE = `Usage:
-  npm run user:create -- --env <file> --role instructor --email <e> --name "<full name>" [--phone <p>] [--price 180] [--minutes 40]
+  npm run user:create -- --env <file> --role instructor --email <e> --name "<full name>" [--phone <p>] [--price 180] [--minutes 40] [--business-id <ח.פ / עוסק>]
                          [--locale he|ar|ru] [--school-owner <owner email> --as employee|partner] [--generate]
   npm run user:create -- --env <file> --role student --email <e> --name "<full name>" --instructor <instructor email>
                          [--phone <p>] [--class B] [--locale he|ar|ru] [--generate]`
@@ -65,6 +65,18 @@ export function normalizePhone(raw) {
   const d = String(raw).replace(/[^\d+]/g, '').replace(/^\+972/, '0').replace(/^972/, '0')
   if (!/^05\d{8}$/.test(d)) throw new Error(`Phone must be an Israeli mobile like 0521234567 (got ${raw})`)
   return `+972${d.slice(1)}`
+}
+
+// The Israeli check digit (תעודת זהות, עוסק מורשה, ח.פ); 5 to 9 digits, stored padded to nine.
+export function normalizeBusinessId(raw) {
+  if (raw === undefined || raw === null || raw === '') return null
+  const d = String(raw).replace(/\D/g, '')
+  if (d.length < 5 || d.length > 9) throw new Error(`Business ID must be 5 to 9 digits (got ${raw})`)
+  const p = d.padStart(9, '0')
+  let sum = 0
+  for (let i = 0; i < 9; i++) { const v = Number(p[i]) * ((i % 2) + 1); sum += v > 9 ? v - 9 : v }
+  if (sum % 10 !== 0) throw new Error(`Business ID ${raw} fails the check digit: check the number`)
+  return p
 }
 
 // 20 characters from an alphabet without look-alikes (0/O, 1/l/I), at least one of each kind.
@@ -112,6 +124,7 @@ function client(keys) {
       const r = await call(`${keys.url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: keys.anon }, body: { email, password } })
       return r.access_token
     },
+    insertAs: (token, table, row) => call(`${keys.url}/rest/v1/${table}`, { method: 'POST', headers: { apikey: keys.anon, Authorization: `Bearer ${token}` }, body: row }),
     rpc: (token, fn, args) => call(`${keys.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: keys.anon, Authorization: `Bearer ${token}` }, body: args }),
     select: (path) => call(`${keys.url}/rest/v1/${path}`, { headers: server }),
     insert: async (table, row) => (await call(`${keys.url}/rest/v1/${table}`, { method: 'POST', headers: { ...server, Prefer: 'return=representation' }, body: row }))[0],
@@ -164,6 +177,8 @@ async function main() {
   if (name.length < 2) throw new Error('--name is required (the full name)')
   if (!['he', 'ar', 'ru'].includes(locale)) throw new Error('--locale must be he, ar or ru')
   const phone = normalizePhone(args.phone)
+  const businessId = normalizeBusinessId(args['business-id'])
+  if (businessId && role !== 'instructor') throw new Error('--business-id is for instructors')
   if (role === 'student' && !args.instructor) throw new Error('A student needs --instructor <instructor email>')
   if (args['school-owner'] && !['employee', 'partner'].includes(args.as ?? '')) throw new Error('--school-owner needs --as employee or --as partner')
 
@@ -194,6 +209,8 @@ async function main() {
         p_full_name: name, p_phone: phone ?? '', p_lesson_minutes: Number(args.minutes ?? 40), p_days: DEFAULT_DAYS,
         p_lesson_price: Number(args.price ?? 0),
       })
+      // As the instructor themselves: the table is theirs alone, and the database checks the digit again.
+      if (businessId) await api.insertAs(token, 'instructor_business', { instructor_id: user.id, business_id: businessId })
       if (school) {
         const invite = await api.insert('school_invites', { school_id: school.id, created_by: school.owner_id, role: args.as === 'employee' ? 'employee' : 'instructor' })
         await api.rpc(token, 'join_school', { p_token: invite.token })
@@ -210,6 +227,7 @@ async function main() {
   }
 
   console.log(`\n✓ ${role === 'instructor' ? 'Instructor' : 'Student'} ready: ${name} <${email}>`)
+  if (businessId) console.log('  Business ID saved (visible to them only)')
   if (school) console.log(`  In the school "${school.name}" as ${args.as}`)
   if (role === 'student') console.log(`  Student of ${args.instructor}, licence class ${args.class ?? 'B'}`)
   console.log(`  Sign in at ${(args.app ?? env.APP_URL ?? 'https://vinker.honeybeez.io').replace(/\/+$/, '')}/auth with this email.`)

@@ -8,7 +8,12 @@
     "fullName": "Имя и фамилия",
     "phone": "Мобильный телефон",
     "business": "Название бизнеса (необязательно)",
-    "businessPlaceholder": "Дана Леви · обучение вождению"
+    "businessPlaceholder": "Дана Леви · обучение вождению",
+    "businessId": "Номер компании / ИП (необязательно)",
+    "businessIdHint": "Видно только вам. 9 цифр.",
+    "businessIdInvalid": "Неверный номер: проверьте цифры.",
+    "businessIdPending": "Сохранено. Видно только вам.",
+    "businessIdVerified": "Подтверждён. Видно только вам."
   },
   "prices": {
     "title": "Цены",

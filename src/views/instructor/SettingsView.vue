@@ -5,11 +5,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
 import { useRouter } from 'vue-router'
 import { LogOut, Link2, Trash2, Ban, Plus, Lock, CalendarCog } from '@lucide/vue'
-import { deleteSkill, listSkills, activeInvitation, createInvitation, listAvailability, removeBlockedTime, setAvailability, upcomingBlockedTimes, updateInstructorRules, updateProfile } from '@/lib/api'
+import { deleteSkill, getMyBusiness, saveMyBusiness, listSkills, activeInvitation, createInvitation, listAvailability, removeBlockedTime, setAvailability, upcomingBlockedTimes, updateInstructorRules, updateProfile } from '@/lib/api'
 import { humanError } from '@/lib/errors'
 import { SKILL_TRACKS, addTrackSkill, groupByTrack, type SkillTrack } from '@/lib/curriculum'
 import { formatDayLong, formatTime, timeRange } from '@/lib/time'
 import { formatIsraeliPhone, normalizeIsraeliPhone } from '@/lib/phone'
+import { isValidIsraeliId, normalizeIsraeliId } from '@/lib/domain'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 import type { BlockedTime, Skill } from '@/lib/supabase'
@@ -31,6 +32,11 @@ const toast = useToast()
 const fullName = ref(auth.profile?.full_name ?? '')
 const phone = ref(formatIsraeliPhone(auth.profile?.phone))
 const businessName = ref(auth.instructor?.business_name ?? '')
+// ח.פ / עוסק מורשה: private to the instructor (never on the instructor row students can read).
+const businessId = ref('')
+const businessVerified = ref(false)
+const savedBusinessId = ref('')
+const businessIdError = ref<string | null>(null)
 // Prices, rules, hours, blocks and the curriculum belong to the diary on screen: the employee's while
 // the owner runs it (auth.currentInstructor / auth.instructorId). The profile and the personal cards are mine.
 const diary = auth.currentInstructor
@@ -83,12 +89,26 @@ async function run(key: string, fn: () => Promise<unknown>, done = t('common.sta
   saving.value = key
   try { await fn(); toast.success(done) } catch (e) { toast.error(humanError(e)) } finally { saving.value = null }
 }
+async function loadBusiness() {
+  if (auth.acting || !auth.userId) return
+  const b = await getMyBusiness(auth.userId).catch(() => null)
+  businessId.value = b?.business_id ?? ''
+  savedBusinessId.value = businessId.value
+  businessVerified.value = !!b?.verified_at
+}
+onMounted(loadBusiness)
+
 const saveProfile = () => {
   const e164 = phone.value.trim() ? normalizeIsraeliPhone(phone.value) : null
   if (phone.value.trim() && !e164) return toast.error(t('settings.invalidPhone'))
+  businessIdError.value = null
+  const bid = businessId.value.trim()
+  if (bid && !isValidIsraeliId(bid)) { businessIdError.value = t('settings.profile.businessIdInvalid'); return }
   return run('profile', async () => {
     await updateProfile(auth.userId!, { full_name: fullName.value.trim(), phone: e164 })
     await updateInstructorRules(auth.userId!, { business_name: businessName.value.trim() || null })
+    await saveMyBusiness(auth.userId!, bid ? normalizeIsraeliId(bid) : null)
+    await loadBusiness()
     await auth.loadContext()
   })
 }
@@ -146,6 +166,10 @@ onMounted(load)
         <TextField v-model="fullName" :label="t('settings.profile.fullName')" />
         <TextField v-model="phone" :label="t('settings.profile.phone')" inputmode="tel" ltr placeholder="052-1234567" />
         <TextField v-model="businessName" :label="t('settings.profile.business')" :placeholder="t('settings.profile.businessPlaceholder')" />
+        <TextField
+          v-model="businessId" :label="t('settings.profile.businessId')" inputmode="numeric" ltr name="businessId" data-testid="business-id"
+          :error="businessIdError" :hint="savedBusinessId && businessId.trim() === savedBusinessId ? (businessVerified ? t('settings.profile.businessIdVerified') : t('settings.profile.businessIdPending')) : t('settings.profile.businessIdHint')"
+        />
         <button type="button" class="btn btn-secondary" :disabled="saving === 'profile'" @click="saveProfile"><Spinner v-if="saving === 'profile'" /><template v-else>{{ t('common.actions.save') }}</template></button>
       </div>
     </section>

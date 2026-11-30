@@ -8,7 +8,12 @@
     "fullName": "الاسم الكامل",
     "phone": "هاتف محمول",
     "business": "اسم المصلحة (اختياري)",
-    "businessPlaceholder": "دانا ليفي · تعليم السياقة"
+    "businessPlaceholder": "دانا ليفي · تعليم السياقة",
+    "businessId": "رقم الشركة / المشتغل المرخّص (اختياري)",
+    "businessIdHint": "يظهر لك فقط. 9 أرقام.",
+    "businessIdInvalid": "الرقم غير صحيح: تحقّق من الأرقام.",
+    "businessIdPending": "محفوظ. يظهر لك فقط.",
+    "businessIdVerified": "موثّق. يظهر لك فقط."
   },
   "prices": {
     "title": "الأسعار",

@@ -8,7 +8,12 @@
     "fullName": "שם מלא",
     "phone": "טלפון נייד",
     "business": "שם העסק (לא חובה)",
-    "businessPlaceholder": "דנה לוי · לימוד נהיגה"
+    "businessPlaceholder": "דנה לוי · לימוד נהיגה",
+    "businessId": "ח.פ / מספר עוסק (לא חובה)",
+    "businessIdHint": "גלוי רק לך. 9 ספרות.",
+    "businessIdInvalid": "המספר לא תקין: כדאי לבדוק את הספרות.",
+    "businessIdPending": "נשמר. גלוי רק לך.",
+    "businessIdVerified": "מאומת. גלוי רק לך."
   },
   "prices": {
     "title": "מחירים",
