@@ -47,7 +47,8 @@
       "title": "{name} · طلب انضمام",
       "body": "الرخصة المطلوبة: {category}"
     },
-    "permissions_changed": "تم تحديث صلاحياتك"
+    "permissions_changed": "تم تحديث صلاحياتك",
+    "slot_opened": "توفّر درس! يمكنك الحجز"
   },
   "offline": "لا يوجد اتصال بالشبكة. يمكنك التصفح، لكن لا يمكن حجز الدروس.",
   "countdown": {

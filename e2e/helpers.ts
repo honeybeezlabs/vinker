@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { expect, type Page } from '@playwright/test'
 
 export const PASSWORD = 'Hege-demo-2026!'
@@ -45,3 +46,8 @@ export async function pickFirstFreeSlot(page: Page): Promise<string> {
 }
 
 export const unique = (prefix: string) => `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e4)}@hege.test`
+
+/** Arrange state the UI cannot reach quickly (a lesson starting in an hour). Local stack only. */
+export function sql(query: string): string {
+  return execFileSync('docker', ['exec', '-i', 'supabase_db_hege', 'psql', '-U', 'postgres', '-At', '-c', query], { encoding: 'utf8' }).trim()
+}

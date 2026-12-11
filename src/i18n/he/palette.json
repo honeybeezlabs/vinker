@@ -1,0 +1,16 @@
+{
+  "title": "חיפוש מהיר",
+  "open": "חיפוש מהיר",
+  "placeholder": "שם תלמיד, טלפון או מסך",
+  "none": "לא נמצא",
+  "places": {
+    "calendar": "יומן",
+    "students": "תלמידים",
+    "tests": "טסטים",
+    "finance": "כסף",
+    "vehicles": "רכבים",
+    "reports": "דוחות",
+    "team": "יום הצוות",
+    "settings": "הגדרות"
+  }
+}

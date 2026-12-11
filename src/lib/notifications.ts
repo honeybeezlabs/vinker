@@ -45,6 +45,7 @@ export function renderNotification(n: Pick<AppNotification, 'kind' | 'params' | 
     return { title: t('notifications.kinds.join_request.title', { name: p.student_name }), body: category ? t('notifications.kinds.join_request.body', { category }) : '' }
   }
   if (n.kind === 'permissions_changed') return { title: t('notifications.kinds.permissions_changed'), body: '' }
+  if (n.kind === 'slot_opened' && p.starts_at) return { title: t('notifications.kinds.slot_opened'), body: lessonWhen(p.starts_at) }
   return stored
 }
 
@@ -67,6 +68,7 @@ export function notificationLink(
   if (n.kind === 'document_signed') return role === 'instructor' && n.student_id ? `/i/students/${n.student_id}?tab=docs` : home
   if (n.kind === 'join_request') return role === 'instructor' ? '/i/students' : home
   if (n.kind === 'permissions_changed') return '/i/settings'
+  if (n.kind === 'slot_opened') return paramsOf(n).starts_at ? `/s/book?at=${encodeURIComponent(paramsOf(n).starts_at!)}` : '/s/book'
   if (n.kind === 'message') return role === 'instructor' ? (n.student_id ? `/i/students/${n.student_id}?tab=messages` : '/i/students') : role === 'student' ? '/s/messages' : home
   if (role === 'instructor') return n.student_id ? `/i/students/${n.student_id}?tab=lessons` : '/i/calendar'
   if (role === 'student') return n.kind === 'test_result' ? '/s/progress' : '/s/lessons'

@@ -4,6 +4,7 @@ import { CalendarDays, Sun, Users, Award, Ellipsis } from '@lucide/vue'
 import { t } from '@/i18n'
 import TabBar from '@/components/ui/TabBar.vue'
 import ActingBanner from '@/components/team/ActingBanner.vue'
+import CommandPalette from '@/components/search/CommandPalette.vue'
 // Computed so the labels follow a language switch.
 const tabs = computed(() => [
   { to: '/i', label: t('nav.today'), icon: Sun, exact: true, tour: 'tab-today' },
@@ -21,5 +22,6 @@ const tabs = computed(() => [
     <ActingBanner />
     <RouterView />
     <TabBar :tabs="tabs" />
+    <CommandPalette />
   </div>
 </template>

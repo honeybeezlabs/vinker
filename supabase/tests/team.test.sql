@@ -1,7 +1,7 @@
 -- The school owner runs employees' diaries through x-acting-instructor; partners stay private.
 -- Automatic lesson reminders. Run with `supabase test db`.
 begin;
-select plan(27);
+select plan(28);
 
 create function pg_temp.login(p_uid uuid, p_acting uuid default null) returns void language plpgsql as $$
 begin
@@ -96,9 +96,12 @@ update public.instructors set auto_reminder_hours = 48 where id = 'e0000000-0000
 insert into public.lessons (instructor_id, student_id, starts_at, ends_at, units, price, created_by, pickup_location)
 values ('e0000000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000003', pg_temp.at_local(1, '11:40'), pg_temp.at_local(1, '12:20'), 1, 180,
         'e0000000-0000-4000-8000-000000000002', 'תחנת הרכבת');
-select is(private.send_due_reminders(), 1, 'one lesson is due for a reminder');
+-- Seed lessons of other instructors may also fall inside their own reminder window (it depends on
+-- the hour the tests run), so count this student's lesson, not the function's total.
+select ok(private.send_due_reminders() >= 1, 'the run sends reminders');
+select is((select count(*)::int from public.lessons where student_id = 'e2000000-0000-4000-8000-000000000003' and reminder_sent_at is not null), 1, 'one lesson is due for a reminder');
 select ok((select body from public.messages where student_id = 'e2000000-0000-4000-8000-000000000003') ~ '^مرحبًا سمير|^مرحبًا', 'the reminder is in the student''s app language (Arabic)');
-select is(private.send_due_reminders(), 0, 'a lesson is reminded once');
+select ok(private.send_due_reminders() = 0 and (select count(*) from public.messages where student_id = 'e2000000-0000-4000-8000-000000000003') = 1, 'a lesson is reminded once');
 
 select * from finish();
 rollback;

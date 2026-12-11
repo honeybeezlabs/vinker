@@ -12,6 +12,8 @@ const findings: Array<Record<string, unknown>> = []
 
 async function audit(page: Page, label: string) {
   await expect(page.locator('.skeleton')).toHaveCount(0, { timeout: 10_000 })
+  // A route or sheet transition caught mid-slide is not a layout: wait until none is running.
+  await expect(page.locator('[class*="-enter-active"], [class*="-leave-active"]')).toHaveCount(0, { timeout: 10_000 })
   await page.waitForTimeout(900)
   const result = await page.evaluate(() => {
     const vw = window.innerWidth

@@ -18,6 +18,8 @@ import NotificationBell from '@/components/ui/NotificationBell.vue'
 import ProgressRing from '@/components/ui/ProgressRing.vue'
 import RoadTimeline from '@/components/calendar/RoadTimeline.vue'
 import LessonTicket from '@/components/student/LessonTicket.vue'
+import EtaBar from '@/components/student/EtaBar.vue'
+import EarlierCard from '@/components/student/EarlierCard.vue'
 import LessonSheet from '@/components/student/LessonSheet.vue'
 
 const auth = useAuthStore()
@@ -81,6 +83,7 @@ onUnmounted(() => { unsub?.(); unsubMessages?.() })
 
     <template v-else>
       <LessonTicket v-if="next" :lesson="next" :instructor="instructor" @open="detail = next" />
+      <EtaBar v-if="next" :key="next.id" :lesson="next" />
 
       <section v-else class="ticket-empty fade-up relative overflow-hidden rounded-[1.5rem] bg-asphalt p-5 text-white" style="box-shadow: var(--shadow-ink)">
         <p class="relative text-xs font-bold text-white/60">{{ t('student.home.nextLesson') }}</p>
@@ -91,6 +94,7 @@ onUnmounted(() => { unsub?.(); unsubMessages?.() })
       <RouterLink v-if="canBook" to="/s/book" class="btn btn-plate btn-lg btn-block fade-up-2 mt-4" data-testid="book-cta">
         <CalendarPlus :size="22" :stroke-width="2.4" />{{ next ? t('student.home.bookAnother') : t('student.home.book') }}
       </RouterLink>
+      <EarlierCard v-if="canBook" class="fade-up-2 mt-3" />
       <p v-else class="fade-up-2 mt-4 rounded-2xl bg-paper-2 px-4 py-3 text-center text-sm text-ink-2">{{ t('student.home.bookViaInstructor', { name: instructor?.full_name ?? t('student.instructorFallback') }) }}</p>
 
       <RouterLink v-if="road" to="/s/progress" class="fade-up-3 mt-7 flex items-center gap-5" data-testid="home-road">

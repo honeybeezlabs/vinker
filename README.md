@@ -71,6 +71,9 @@ Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, A
 - **Voice assistant**: "who's next?", "how many lessons today?", "call Noa".
 - **A public join page**: a personal link and a QR sticker for the car; requests land on the roster.
 
+- **Close a lesson in 15 seconds**: one sheet after the lesson: attended or not, skills that moved, a dictated summary that reaches the student, and the payment taken in the car.
+- **Freed slots fill themselves**: students who want an earlier lesson hear about a cancellation at once, with booking opened on that time.
+- **Quick search**: a student by name or any part of their phone, or any screen, from the search button or `/`.
 - **Verified school**: link the licensed driving school you teach under from the Ministry of Transport registry; the server checks it and marks it verified when you are the listed manager.
 - **Navigation**: one tap from a lesson to Waze or Google Maps at the pickup point; dictate lesson summaries and messages.
 
@@ -83,6 +86,8 @@ Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, A
 - Book, move and cancel within the instructor's rules; the next lesson as a ticket; progress toward the test.
 - Theory practice and a 30-question mock exam on the official bank, read aloud, offline.
 - Messages with the instructor and a translate button; sign documents on the phone.
+- "On my way", "5 / 10 min late", "I'm here" in one tap before a lesson; the instructor sees it on the next-lesson card.
+- "I want an earlier lesson": a switch that brings freed slots straight to the phone.
 
 **Everywhere**
 - A welcome tour over the live screens for instructors and students, once on first sign-in and again from settings.

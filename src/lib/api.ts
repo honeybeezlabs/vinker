@@ -394,3 +394,35 @@ export function onNotifications(fn: () => void): () => void {
   const channel = supabase.channel('notifications-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, () => fn()).subscribe()
   return () => { void supabase.removeChannel(channel) }
 }
+
+// ---- daily time-savers (2026-12-11) --------------------------------------------------------------
+
+/** Finished lessons not wrapped up yet (last 14 days), the one that just ended first. */
+export async function pendingWrapUps(): Promise<LessonWithStudent[]> {
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString()
+  return unwrap(
+    await supabase.from('lessons').select(LESSON_JOIN)
+      .eq('status', 'scheduled').is('wrapped_at', null)
+      .lt('ends_at', new Date().toISOString()).gt('ends_at', since)
+      .neq('kind', 'test')
+      .order('starts_at', { ascending: false }).limit(20),
+  ) as LessonWithStudent[]
+}
+
+export async function wrapUpLesson(lessonId: string, input: {
+  attended: boolean; summary?: string; skills?: Array<{ skill_id: string; level: number }>; payment?: number | null; method?: string | null
+}) {
+  return unwrap(await supabase.rpc('wrap_up_lesson', {
+    p_lesson_id: lessonId, p_attended: input.attended, p_summary: input.summary ?? undefined,
+    p_skills: input.skills ?? [], p_payment: input.payment ?? undefined, p_method: input.method ?? undefined,
+  }))
+}
+
+export async function setWantsEarlier(on: boolean): Promise<boolean> {
+  return unwrap(await supabase.rpc('set_wants_earlier', { p_on: on })) as boolean
+}
+
+export type EtaStatus = 'on_way' | 'late5' | 'late10' | 'arrived'
+export async function lessonEta(lessonId: string, status: EtaStatus) {
+  return unwrap(await supabase.rpc('lesson_eta', { p_lesson_id: lessonId, p_status: status }))
+}

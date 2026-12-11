@@ -38,7 +38,7 @@ function measure() {
 
 // Route transitions take ~280ms and the dock may still be settling: follow the target for a moment.
 let raf = 0
-function follow(ms = 700) {
+function follow(ms = 1200) {
   cancelAnimationFrame(raf)
   const until = performance.now() + ms
   const tick = () => { measure(); if (performance.now() < until) raf = requestAnimationFrame(tick) }

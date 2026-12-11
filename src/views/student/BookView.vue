@@ -41,6 +41,9 @@ const dayCounts = ref<Record<string, number> | null>(null)
 const daysReady = ref(false)
 const nearest = ref<{ day: string; startsAt: string } | null>(null)
 let pickAfterLoad: string | null = null
+// From a "a slot opened" notification: open that day with the freed time already chosen.
+const freedAt = typeof route.query.at === 'string' && !Number.isNaN(Date.parse(route.query.at)) ? route.query.at : null
+if (freedAt && !rescheduleId) { day.value = dateKey(new Date(freedAt)); pickAfterLoad = freedAt }
 
 // A double lesson is two lesson lengths back to back; the instructor can switch it off.
 const canDouble = computed(() => !rescheduleId && rules.value?.allow_double !== false)
@@ -56,7 +59,13 @@ async function loadSlots() {
   error.value = null
   try {
     slots.value = await availableSlots(day.value, undefined, minutes.value)
-    if (pickAfterLoad && slots.value.some((x) => x.starts_at === pickAfterLoad)) selected.value = pickAfterLoad
+    // The exact time, or the free slot closest to it within an hour: a freed lesson booked by
+    // hand may sit off the slot grid (09:00 on a 08:00/08:40/09:20 grid).
+    const want = pickAfterLoad ? Date.parse(pickAfterLoad) : NaN
+    const hit = Number.isNaN(want) ? undefined : slots.value
+      .map((x) => ({ x, d: Math.abs(Date.parse(x.starts_at) - want) }))
+      .filter((c) => c.d <= 3_600_000).sort((a, b) => a.d - b.d)[0]?.x
+    if (hit) selected.value = hit.starts_at
   } catch (e) { error.value = humanError(e); slots.value = [] } finally { loadingSlots.value = false; pickAfterLoad = null }
 }
 watch(day, loadSlots)
@@ -87,7 +96,8 @@ onMounted(async () => {
     original.value = l
   }
   await loadDays()
-  const first = firstFreeDay.value ?? todayKey()
+  // A freed slot keeps its own day; otherwise jump to the first day with room.
+  const first = freedAt && !rescheduleId ? day.value : firstFreeDay.value ?? todayKey()
   if (first !== day.value) day.value = first
   else await loadSlots()
 })

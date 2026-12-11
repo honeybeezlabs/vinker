@@ -3,8 +3,8 @@
 import { wazeLink } from '@/lib/nav'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
-import { Plus, CalendarDays, Users, UserPlus, ChevronLeft, MessageCircle, TriangleAlert, Award, Cake, UsersRound, BriefcaseBusiness, Navigation } from '@lucide/vue'
-import { lessonsBetween, listBlockedTimes, listStudents, onLessonsChange, type LessonWithStudent } from '@/lib/api'
+import { Plus, CalendarDays, Users, UserPlus, ChevronLeft, MessageCircle, TriangleAlert, Award, Cake, UsersRound, BriefcaseBusiness, Navigation, ClipboardCheck, Search } from '@lucide/vue'
+import { lessonsBetween, listBlockedTimes, listStudents, onLessonsChange, type LessonWithStudent, pendingWrapUps } from '@/lib/api'
 import { humanError } from '@/lib/errors'
 import { addDaysKey, dateKey, formatDayLong, formatTime, greeting, lessonsCount, relativeDayLabel, todayKey } from '@/lib/time'
 import { LESSON_KINDS, type LessonKind } from '@/lib/domain'
@@ -18,6 +18,8 @@ import type { Stop } from '@/components/calendar/RoadTimeline.vue'
 import RoadTimeline from '@/components/calendar/RoadTimeline.vue'
 import LessonFormSheet from '@/components/instructor/LessonFormSheet.vue'
 import LessonDetailSheet from '@/components/instructor/LessonDetailSheet.vue'
+import WrapUpSheet from '@/components/wrapup/WrapUpSheet.vue'
+import { openPalette } from '@/lib/palette'
 import AppLogo from '@/components/ui/AppLogo.vue'
 import ProgressRing from '@/components/ui/ProgressRing.vue'
 import NotificationBell from '@/components/ui/NotificationBell.vue'
@@ -35,6 +37,9 @@ const weekEnd = addDaysKey(today, 8)
 const lessons = useAsync(() => 'i:lessons:' + today, () => lessonsBetween(today, weekEnd))
 const blocks = useAsync(() => 'i:blocks:' + today, () => listBlockedTimes(auth.instructorId!, today, addDaysKey(today, 1)))
 const students = useAsync(() => 'i:students', listStudents)
+// Finished lessons still waiting for their summary, attendance and payment.
+const wraps = useAsync(() => 'i:wraps:' + (auth.instructorId ?? ''), pendingWrapUps)
+const wrapping = ref<LessonWithStudent | null>(null)
 watch(() => lessons.error.value, (e) => e && toast.error(humanError(e)))
 
 const { alerts } = useAlerts()
@@ -91,6 +96,7 @@ onUnmounted(() => unsub?.())
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-1">
+        <button type="button" class="btn btn-secondary btn-icon" :aria-label="t('palette.open')" data-testid="palette-open" @click="openPalette"><Search :size="20" /></button>
         <VoiceAssistant />
         <NotificationBell to="/i/notifications" />
         <AppLogo :size="38" draw />
@@ -117,6 +123,9 @@ onUnmounted(() => unsub?.())
           <p class="clamp-2 mt-2 font-semibold">{{ nextLesson.student?.full_name }}</p>
           <p class="clamp-2 text-sm text-white/55">{{ [kindLabel(nextLesson), nextLesson.vehicle?.name, nextLesson.pickup_location].filter(Boolean).join(' · ') || relativeDayLabel(nextLesson.starts_at) }}</p>
           <span class="countdown mt-2.5 inline-flex rounded-full bg-plate px-2.5 py-1 text-[0.6875rem] font-bold text-ink" :key="countdown">{{ countdown }}</span>
+          <span v-if="nextLesson.student_status" class="eta ms-2 mt-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold" :class="nextLesson.student_status === 'arrived' ? 'bg-brand text-white' : nextLesson.student_status === 'on_way' ? 'bg-white/15 text-white' : 'bg-amber-100 text-[#93520a]'" data-testid="next-eta">
+            <span class="dot" aria-hidden="true" />{{ t(`eta.${nextLesson.student_status}`) }}
+          </span>
         </button>
         <a
           v-if="nextLesson?.pickup_location" :href="wazeLink(nextLesson.pickup_location)" target="_blank" rel="noopener"
@@ -139,6 +148,28 @@ onUnmounted(() => unsub?.())
         <div class="border-x border-white/10"><p class="num text-xl font-bold leading-none">{{ countWeek }}</p><p class="mt-1 text-[0.6875rem] font-semibold text-white/50">{{ t('dashboard.statWeek') }}</p></div>
         <RouterLink to="/i/students" class="rounded-lg transition-colors hover:bg-white/5"><p class="num text-xl font-bold leading-none text-plate">{{ countStudents }}</p><p class="mt-1 text-[0.6875rem] font-semibold text-white/50">{{ t('dashboard.statStudents') }}</p></RouterLink>
       </div>
+    </section>
+
+    <!-- Finished lessons waiting to be closed: one tap each, fifteen seconds each. -->
+    <section v-if="wraps.data.value?.length" class="wraps fade-up-2 mb-6 overflow-hidden rounded-[1.5rem]" :aria-label="t('wrap.cardTitle')" data-testid="wrap-card">
+      <div class="flex items-center gap-3 px-4 pt-4">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-ink text-plate"><ClipboardCheck :size="20" /></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-bold leading-tight">{{ t('wrap.cardTitle') }}</h2>
+          <p class="text-sm text-ink-2">{{ t('wrap.cardText', { n: wraps.data.value.length }) }}</p>
+        </div>
+      </div>
+      <ul class="mt-3 divide-y divide-ink/10">
+        <li v-for="w in wraps.data.value.slice(0, 4)" :key="w.id">
+          <button type="button" class="flex w-full items-center gap-3 px-4 py-3 text-start hover:bg-ink/5" data-testid="wrap-open" @click="wrapping = w">
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-semibold">{{ w.student?.full_name }}</span>
+              <span class="num block text-sm text-ink-2">{{ relativeDayLabel(w.starts_at) }} · <bdi dir="ltr">{{ formatTime(w.starts_at) }}</bdi></span>
+            </span>
+            <span class="btn btn-sm shrink-0 bg-ink text-plate">{{ t('wrap.cta') }}</span>
+          </button>
+        </li>
+      </ul>
     </section>
 
     <!-- what needs attention, every line readable in full -->
@@ -209,6 +240,7 @@ onUnmounted(() => unsub?.())
     <RemindersSheet :open="remindersOpen" :lessons="tomorrows" @close="remindersOpen = false" />
     <LessonFormSheet :open="addOpen" @close="addOpen = false" @saved="invalidate('i:')" />
     <LessonFormSheet :open="!!reschedule" :lesson="reschedule" @close="reschedule = null" @saved="invalidate('i:')" />
+    <WrapUpSheet :lesson="wrapping" @close="wrapping = null" @done="invalidate('i:')" />
     <LessonDetailSheet :open="!!detail" :lesson="detail" @close="detail = null" @changed="invalidate('i:')" @reschedule="(l) => { detail = null; reschedule = l }" />
   </main>
 </template>
@@ -217,4 +249,11 @@ onUnmounted(() => unsub?.())
 .lane-glow { background: repeating-linear-gradient(90deg, rgb(255 212 59 / 0.35) 0 12px, transparent 12px 22px); }
 .countdown { animation: pop 360ms var(--ease-spring) both; }
 @media (prefers-reduced-motion: reduce) { .countdown { animation: none; } }
+</style>
+
+<style scoped>
+.wraps { background: linear-gradient(135deg, var(--color-plate) 0%, #ffe27a 100%); box-shadow: var(--shadow-lift); }
+.eta .dot { width: 0.4rem; height: 0.4rem; border-radius: 999px; background: currentColor; animation: eta-pulse 1.4s ease-in-out infinite; }
+@keyframes eta-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .eta .dot { animation: none; } }
 </style>

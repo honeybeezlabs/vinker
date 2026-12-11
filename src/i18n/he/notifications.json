@@ -45,7 +45,8 @@
       "title": "{name} · בקשת הצטרפות",
       "body": "רוצה ללמוד: {category}"
     },
-    "permissions_changed": "ההרשאות שלך עודכנו"
+    "permissions_changed": "ההרשאות שלך עודכנו",
+    "slot_opened": "התפנה שיעור! אפשר לקבוע"
   },
   "offline": "אין חיבור לרשת. אפשר לעיין, אבל לא לקבוע שיעורים.",
   "countdown": {

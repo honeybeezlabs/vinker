@@ -317,14 +317,14 @@ isOneToOne: false
                   ]
                 },"lessons": {
                   Row: {
-                    "cancelled_at": string | null,"cancelled_by": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"instructor_id": string,"kind": string,"licence_category": string,"note": string | null,"pickup_location": string | null,"price": number,"reminder_sent_at": string | null,"result": string | null,"starts_at": string,"status": Database["public"]['Enums']["lesson_status"],"student_id": string,"student_rating": number | null,"summary": string | null,"units": number,"updated_at": string,"vehicle_id": string | null
+                    "cancelled_at": string | null,"cancelled_by": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"instructor_id": string,"kind": string,"licence_category": string,"note": string | null,"pickup_location": string | null,"price": number,"reminder_sent_at": string | null,"result": string | null,"starts_at": string,"status": Database["public"]['Enums']["lesson_status"],"student_id": string,"student_rating": number | null,"student_status": string | null,"student_status_at": string | null,"summary": string | null,"units": number,"updated_at": string,"vehicle_id": string | null,"wrapped_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"instructor_id": string,"kind"?: string,"licence_category": string,"note"?: string | null,"pickup_location"?: string | null,"price"?: number,"reminder_sent_at"?: string | null,"result"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["lesson_status"],"student_id": string,"student_rating"?: number | null,"summary"?: string | null,"units"?: number,"updated_at"?: string,"vehicle_id"?: string | null
+                    "cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"instructor_id": string,"kind"?: string,"licence_category": string,"note"?: string | null,"pickup_location"?: string | null,"price"?: number,"reminder_sent_at"?: string | null,"result"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["lesson_status"],"student_id": string,"student_rating"?: number | null,"student_status"?: string | null,"student_status_at"?: string | null,"summary"?: string | null,"units"?: number,"updated_at"?: string,"vehicle_id"?: string | null,"wrapped_at"?: string | null
                   }
                   Update: {
-                    "cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"instructor_id"?: string,"kind"?: string,"licence_category"?: string,"note"?: string | null,"pickup_location"?: string | null,"price"?: number,"reminder_sent_at"?: string | null,"result"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["lesson_status"],"student_id"?: string,"student_rating"?: number | null,"summary"?: string | null,"units"?: number,"updated_at"?: string,"vehicle_id"?: string | null
+                    "cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"instructor_id"?: string,"kind"?: string,"licence_category"?: string,"note"?: string | null,"pickup_location"?: string | null,"price"?: number,"reminder_sent_at"?: string | null,"result"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["lesson_status"],"student_id"?: string,"student_rating"?: number | null,"student_status"?: string | null,"student_status_at"?: string | null,"summary"?: string | null,"units"?: number,"updated_at"?: string,"vehicle_id"?: string | null,"wrapped_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -729,14 +729,14 @@ isOneToOne: false
                   ]
                 },"students": {
                   Row: {
-                    "address": string | null,"birth_date": string | null,"can_book": boolean,"created_at": string,"default_vehicle_id": string | null,"email": string | null,"full_name": string,"id": string,"id_number": string | null,"instructor_id": string,"is_demo": boolean,"lesson_price": number | null,"licence_category": string,"phone": string | null,"photo_path": string | null,"pickup_location": string | null,"profile_id": string | null,"restrictions": (string)[],"restrictions_note": string | null,"spoken_language": string | null,"status": string,"target_lessons": number | null,"transmission": string
+                    "address": string | null,"birth_date": string | null,"can_book": boolean,"created_at": string,"default_vehicle_id": string | null,"email": string | null,"full_name": string,"id": string,"id_number": string | null,"instructor_id": string,"is_demo": boolean,"lesson_price": number | null,"licence_category": string,"phone": string | null,"photo_path": string | null,"pickup_location": string | null,"profile_id": string | null,"restrictions": (string)[],"restrictions_note": string | null,"spoken_language": string | null,"status": string,"target_lessons": number | null,"transmission": string,"wants_earlier": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"birth_date"?: string | null,"can_book"?: boolean,"created_at"?: string,"default_vehicle_id"?: string | null,"email"?: string | null,"full_name": string,"id"?: string,"id_number"?: string | null,"instructor_id": string,"is_demo"?: boolean,"lesson_price"?: number | null,"licence_category"?: string,"phone"?: string | null,"photo_path"?: string | null,"pickup_location"?: string | null,"profile_id"?: string | null,"restrictions"?: (string)[],"restrictions_note"?: string | null,"spoken_language"?: string | null,"status"?: string,"target_lessons"?: number | null,"transmission"?: string
+                    "address"?: string | null,"birth_date"?: string | null,"can_book"?: boolean,"created_at"?: string,"default_vehicle_id"?: string | null,"email"?: string | null,"full_name": string,"id"?: string,"id_number"?: string | null,"instructor_id": string,"is_demo"?: boolean,"lesson_price"?: number | null,"licence_category"?: string,"phone"?: string | null,"photo_path"?: string | null,"pickup_location"?: string | null,"profile_id"?: string | null,"restrictions"?: (string)[],"restrictions_note"?: string | null,"spoken_language"?: string | null,"status"?: string,"target_lessons"?: number | null,"transmission"?: string,"wants_earlier"?: boolean
                   }
                   Update: {
-                    "address"?: string | null,"birth_date"?: string | null,"can_book"?: boolean,"created_at"?: string,"default_vehicle_id"?: string | null,"email"?: string | null,"full_name"?: string,"id"?: string,"id_number"?: string | null,"instructor_id"?: string,"is_demo"?: boolean,"lesson_price"?: number | null,"licence_category"?: string,"phone"?: string | null,"photo_path"?: string | null,"pickup_location"?: string | null,"profile_id"?: string | null,"restrictions"?: (string)[],"restrictions_note"?: string | null,"spoken_language"?: string | null,"status"?: string,"target_lessons"?: number | null,"transmission"?: string
+                    "address"?: string | null,"birth_date"?: string | null,"can_book"?: boolean,"created_at"?: string,"default_vehicle_id"?: string | null,"email"?: string | null,"full_name"?: string,"id"?: string,"id_number"?: string | null,"instructor_id"?: string,"is_demo"?: boolean,"lesson_price"?: number | null,"licence_category"?: string,"phone"?: string | null,"photo_path"?: string | null,"pickup_location"?: string | null,"profile_id"?: string | null,"restrictions"?: (string)[],"restrictions_note"?: string | null,"spoken_language"?: string | null,"status"?: string,"target_lessons"?: number | null,"transmission"?: string,"wants_earlier"?: boolean
                   }
                   Relationships: [
                     {
@@ -887,7 +887,8 @@ isOneToOne: false
 "spoken_language": string | null,
 "status": string,
 "target_lessons": number | null,
-"transmission": string
+"transmission": string,
+"wants_earlier": boolean
             }
                           SetofOptions: {
         from: "*"
@@ -919,7 +920,8 @@ isOneToOne: false
 "spoken_language": string | null,
 "status": string,
 "target_lessons": number | null,
-"transmission": string
+"transmission": string,
+"wants_earlier": boolean
             }
                           SetofOptions: {
         from: "*"
@@ -959,7 +961,8 @@ isOneToOne: false
 "spoken_language": string | null,
 "status": string,
 "target_lessons": number | null,
-"transmission": string
+"transmission": string,
+"wants_earlier": boolean
             }
                           SetofOptions: {
         from: "*"
@@ -997,10 +1000,13 @@ isOneToOne: false
 "status": Database["public"]['Enums']["lesson_status"],
 "student_id": string,
 "student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
 "summary": string | null,
 "units": number,
 "updated_at": string,
-"vehicle_id": string | null
+"vehicle_id": string | null,
+"wrapped_at": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1033,10 +1039,13 @@ isOneToOne: false
 "status": Database["public"]['Enums']["lesson_status"],
 "student_id": string,
 "student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
 "summary": string | null,
 "units": number,
 "updated_at": string,
-"vehicle_id": string | null
+"vehicle_id": string | null,
+"wrapped_at": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1105,10 +1114,13 @@ isOneToOne: false
 "status": Database["public"]['Enums']["lesson_status"],
 "student_id": string,
 "student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
 "summary": string | null,
 "units": number,
 "updated_at": string,
-"vehicle_id": string | null
+"vehicle_id": string | null,
+"wrapped_at": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1142,6 +1154,40 @@ isOneToOne: false
 "leave_school":
 { Args: { "p_instructor_id"?: string }; Returns: undefined
                            },
+"lesson_eta":
+{ Args: { "p_lesson_id": string,"p_status": string }; Returns: {
+              "cancelled_at": string | null,
+"cancelled_by": string | null,
+"created_at": string,
+"created_by": string | null,
+"ends_at": string,
+"id": string,
+"instructor_id": string,
+"kind": string,
+"licence_category": string,
+"note": string | null,
+"pickup_location": string | null,
+"price": number,
+"reminder_sent_at": string | null,
+"result": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["lesson_status"],
+"student_id": string,
+"student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
+"summary": string | null,
+"units": number,
+"updated_at": string,
+"vehicle_id": string | null,
+"wrapped_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lessons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "load_demo_data":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1188,10 +1234,13 @@ isOneToOne: false
 "status": Database["public"]['Enums']["lesson_status"],
 "student_id": string,
 "student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
 "summary": string | null,
 "units": number,
 "updated_at": string,
-"vehicle_id": string | null
+"vehicle_id": string | null,
+"wrapped_at": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1230,10 +1279,13 @@ isOneToOne: false
 "status": Database["public"]['Enums']["lesson_status"],
 "student_id": string,
 "student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
 "summary": string | null,
 "units": number,
 "updated_at": string,
-"vehicle_id": string | null
+"vehicle_id": string | null,
+"wrapped_at": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1268,6 +1320,9 @@ isOneToOne: false
       } },
 "set_employee_permissions":
 { Args: { "p_instructor_id": string,"p_permissions": Json }; Returns: Json
+                           },
+"set_wants_earlier":
+{ Args: { "p_on": boolean }; Returns: boolean
                            },
 "setup_instructor":
 { Args: { "p_days": Json,"p_full_name": string,"p_lesson_minutes": number,"p_lesson_price"?: number,"p_phone": string,"p_vehicle_name"?: string,"p_vehicle_plate"?: string }; Returns: {
@@ -1396,7 +1451,8 @@ isOneToOne: false
 "spoken_language": string | null,
 "status": string,
 "target_lessons": number | null,
-"transmission": string
+"transmission": string,
+"wants_earlier": boolean
             }
                           SetofOptions: {
         from: "*"
@@ -1428,7 +1484,8 @@ isOneToOne: false
 "spoken_language": string | null,
 "status": string,
 "target_lessons": number | null,
-"transmission": string
+"transmission": string,
+"wants_earlier": boolean
             }
                           SetofOptions: {
         from: "*"
@@ -1440,7 +1497,41 @@ isOneToOne: false
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "ends_at": string,"instructor_id": string,"instructor_name": string,"mine": boolean,"starts_at": string,"vehicle_id": string,"vehicle_name": string
             }[]
-                           }
+                           },
+"wrap_up_lesson":
+{ Args: { "p_attended": boolean,"p_lesson_id": string,"p_method"?: string,"p_payment"?: number,"p_skills"?: Json,"p_summary"?: string }; Returns: {
+              "cancelled_at": string | null,
+"cancelled_by": string | null,
+"created_at": string,
+"created_by": string | null,
+"ends_at": string,
+"id": string,
+"instructor_id": string,
+"kind": string,
+"licence_category": string,
+"note": string | null,
+"pickup_location": string | null,
+"price": number,
+"reminder_sent_at": string | null,
+"result": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["lesson_status"],
+"student_id": string,
+"student_rating": number | null,
+"student_status": string | null,
+"student_status_at": string | null,
+"summary": string | null,
+"units": number,
+"updated_at": string,
+"vehicle_id": string | null,
+"wrapped_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lessons"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "lesson_status": "scheduled"|"cancelled"|"no_show","user_role": "instructor"|"student"
