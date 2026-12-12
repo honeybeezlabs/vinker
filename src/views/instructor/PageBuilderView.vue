@@ -18,6 +18,7 @@ import Spinner from '@/components/ui/Spinner.vue'
 import AppLogo from '@/components/ui/AppLogo.vue'
 import PhotoCropSheet from '@/components/ui/PhotoCropSheet.vue'
 import BusinessCard from '@/components/biz/BusinessCard.vue'
+import TemplateArt from '@/components/biz/TemplateArt.vue'
 
 const auth = useAuthStore()
 const toast = useToast()
@@ -139,7 +140,7 @@ function answer(s: Step): string {
     case 'area': return v.area.trim() || t('builder.skip')
     case 'headline': return v.headline.trim() || t('builder.skip')
     case 'services': return v.services.filter((x) => x.title.trim()).map((x) => x.title).join(' · ') || t('builder.skip')
-    case 'about': return [v.languages.map((l) => t(`biz.langs.${l}`)).join(', '), v.years ? `\u2066${v.years}+\u2069 ${t('biz.years')}` : ''].filter(Boolean).join(' · ') || t('builder.skip')
+    case 'about': return [v.languages.map((l) => t(`biz.langs.${l}`)).join(', '), v.years ? `${v.years} ${t('biz.years')}` : ''].filter(Boolean).join(' · ') || t('builder.skip')
     case 'photo': return v.photo || v.cover ? '' : t('builder.skip')
     case 'contact': return contactBits.value.join(' · ') || t('builder.skip')
     case 'template': return t(`builder.templates.${v.template}`)
@@ -308,7 +309,7 @@ const waShare = computed(() => `https://wa.me/?text=${encodeURIComponent(t('biz.
 
 <template>
   <main class="screen screen--bare builder" :class="`tpl-${a.template}`">
-    <TopBar :title="t('builder.title')" :subtitle="t('builder.subtitle')" back="/i/settings" />
+    <TopBar :title="t('builder.title')" :subtitle="t('builder.subtitle')" back="/i/settings/page" />
 
     <p v-if="auth.acting" class="card p-5 text-sm font-semibold text-ink-2" data-testid="builder-acting">{{ t('builder.employee') }}</p>
 
@@ -452,7 +453,7 @@ const waShare = computed(() => `https://wa.me/?text=${encodeURIComponent(t('biz.
                 v-for="tp in PAGE_TEMPLATES" :key="tp" type="button" role="radio" class="tpl" :class="`tpl-${tp}`" :aria-checked="a.template === tp"
                 :data-testid="`builder-tpl-${tp}`" @click="a.template = tp"
               >
-                <span class="tpl-swatch" aria-hidden="true"><span class="tpl-dot" /><span class="tpl-bar" /><span class="tpl-bar short" /></span>
+                <span class="tpl-swatch" aria-hidden="true"><TemplateArt :template="tp" /></span>
                 <span class="block text-start"><b class="block">{{ t(`builder.templates.${tp}`) }}</b><small class="text-muted">{{ t(`builder.templates.${tp}Hint`) }}</small></span>
               </button>
             </div>
@@ -498,7 +499,7 @@ const waShare = computed(() => `https://wa.me/?text=${encodeURIComponent(t('biz.
               <template v-if="done === 'live'">
                 <a :href="waShare" target="_blank" rel="noopener" class="btn btn-secondary"><MessageCircle :size="17" aria-hidden="true" />{{ t('builder.done.share') }}</a>
                 <button type="button" class="btn btn-secondary" @click="copy"><component :is="copied ? Check : Copy" :size="17" aria-hidden="true" />{{ copied ? t('biz.copied') : t('builder.done.copy') }}</button>
-                <RouterLink :to="{ path: '/i/settings', hash: '#public-page' }" class="btn btn-ghost"><QrCode :size="17" aria-hidden="true" />{{ t('builder.done.qr') }}</RouterLink>
+                <RouterLink to="/i/settings/page" class="btn btn-ghost"><QrCode :size="17" aria-hidden="true" />{{ t('builder.done.qr') }}</RouterLink>
               </template>
             </div>
           </div>
@@ -553,7 +554,7 @@ const waShare = computed(() => `https://wa.me/?text=${encodeURIComponent(t('biz.
 .tpl { display: grid; gap: 0.5rem; padding: 0.5rem; border-radius: 1rem; background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-line); transition: box-shadow var(--dur-fast), transform var(--dur-fast); }
 .tpl:hover { transform: translateY(-2px); }
 .tpl[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--color-ink), 0 10px 22px -14px rgb(11 13 18 / 0.5); }
-.tpl-swatch { position: relative; display: grid; align-content: end; gap: 0.25rem; height: 4.25rem; padding: 0.6rem; border-radius: 0.7rem; background: var(--h-bg); box-shadow: inset 0 0 0 1px var(--h-line); }
+.tpl-swatch { position: relative; display: block; height: 4.5rem; overflow: hidden; border-radius: 0.7rem; background: var(--h-bg); box-shadow: inset 0 0 0 1px var(--h-line); }
 .tpl-dot { position: absolute; top: 0.55rem; inset-inline-start: 0.6rem; width: 1.3rem; height: 1.3rem; border-radius: 0.4rem; background: var(--accent); }
 .tpl-bar { height: 0.35rem; width: 70%; border-radius: 999px; background: var(--h-ink); opacity: 0.85; }
 .tpl-bar.short { width: 40%; opacity: 0.45; }

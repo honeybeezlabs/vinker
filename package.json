@@ -18,7 +18,7 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/database.types.ts",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "build:deploy": "npm run build && node scripts/write-headers.mjs && node scripts/check-bundle.mjs",
+    "build:deploy": "npm run build && node scripts/write-headers.mjs && node scripts/check-bundle.mjs && node scripts/write-page-config.mjs",
     "preflight": "node scripts/preflight.mjs",
     "user:create": "node scripts/create-user.mjs"
   },

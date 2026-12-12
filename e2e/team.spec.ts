@@ -117,7 +117,7 @@ test('the employee sees the lesson, hears the school booked it, and cannot chang
   await expect(page.getByText(booked.time).first()).toBeVisible()
 
   // Prices are the school's.
-  await page.goto('/i/settings')
+  await page.goto('/i/settings/prices')
   await expect(page.locator('#price-lesson')).toHaveAttribute('readonly', '')
   await expect(page.getByTestId('prices-locked')).toContainText(`נקבע על ידי ${SCHOOL}`)
 })

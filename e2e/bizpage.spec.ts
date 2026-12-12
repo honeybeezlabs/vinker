@@ -98,7 +98,7 @@ test('lessons recorded without a price get it later, and become debt', async ({ 
   const alert = page.getByTestId('alert').filter({ hasText: 'אין מחיר לשיעור' })
   await expect(alert).toBeVisible()
   await alert.click()
-  await expect(page).toHaveURL(/\/i\/settings#prices$/)
+  await expect(page).toHaveURL(/\/i\/settings\/prices$/)
   await page.getByLabel('שיעור ₪').fill('200')
   await page.getByRole('button', { name: 'שמירת המחירים' }).click()
   await expect(page.getByTestId('unpriced-offer')).toContainText('2')
@@ -111,6 +111,6 @@ test('lessons recorded without a price get it later, and become debt', async ({ 
 test('the seeded instructor sees the builder entry in settings', async ({ page }) => {
   await signIn(page, SEED.instructor.email)
   await expect(page).toHaveURL(/\/i$/)
-  await page.goto('/i/settings#public-page')
+  await page.goto('/i/settings/page')
   await expect(page.getByTestId('open-builder')).toBeVisible()
 })

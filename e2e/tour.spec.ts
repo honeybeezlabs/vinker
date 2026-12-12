@@ -21,7 +21,7 @@ test('an instructor replays the tour from settings: every tab, then back to sett
   await signIn(page, SEED.instructor.email)
   await expect(page).toHaveURL(/\/i$/)
   await expect(page.getByTestId('tour')).toHaveCount(0)
-  await page.goto('/i/settings')
+  await page.goto('/i/settings/app')
   await page.getByTestId('tour-entry').click()
 
   const card = page.getByTestId('tour-card')
@@ -49,13 +49,13 @@ test('an instructor replays the tour from settings: every tab, then back to sett
   await expect(page.getByTestId('tour-skip')).toHaveCount(0)
   await page.getByTestId('tour-next').click()
   await expect(page.getByTestId('tour')).toHaveCount(0)
-  await expect(page).toHaveURL(/\/i\/settings$/)
+  await expect(page).toHaveURL(/\/i\/settings\/app$/)
 })
 
 test('a student replays the tour from the account screen and leaves it with Escape', async ({ page }) => {
   await signIn(page, SEED.student.email)
   await expect(page).toHaveURL(/\/s$/)
-  await page.goto('/s/me')
+  await page.goto('/s/me/app')
   await page.getByTestId('tour-entry').click()
   await page.getByTestId('tour-next').click()
   await expectLit(page, 'tab-home')
@@ -64,7 +64,7 @@ test('a student replays the tour from the account screen and leaves it with Esca
   await expectLit(page, 'tab-lessons')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('tour')).toHaveCount(0)
-  await expect(page).toHaveURL(/\/s\/me$/)
+  await expect(page).toHaveURL(/\/s\/me\/app$/)
 })
 
 test('a new instructor gets the tour once, and it stays seen on another device', async ({ page, browser }) => {
@@ -96,7 +96,7 @@ test('a new instructor gets the tour once, and it stays seen on another device',
 test('in Russian the tour reads left to right: the ring still finds the tab and arrows follow the reading', async ({ page }) => {
   await signIn(page, SEED.instructor.email)
   await expect(page).toHaveURL(/\/i$/)
-  await page.goto('/i/settings')
+  await page.goto('/i/settings/app')
   await page.getByTestId('locale-ru').click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   try {
@@ -111,10 +111,10 @@ test('in Russian the tour reads left to right: the ring still finds the tab and 
     await page.keyboard.press('ArrowLeft')
     await expect(page).toHaveURL(/\/i$/)
     await page.keyboard.press('Escape')
-    await expect(page).toHaveURL(/\/i\/settings$/)
+    await expect(page).toHaveURL(/\/i\/settings\/app$/)
   } finally {
     // Dana's language is saved on her profile: put Hebrew back for the other tests.
-    await page.goto('/i/settings')
+    await page.goto('/i/settings/app')
     await page.getByTestId('locale-he').click()
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   }

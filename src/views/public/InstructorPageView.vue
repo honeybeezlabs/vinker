@@ -7,7 +7,7 @@
 // (hege:locale), `?lang=ar|ru|he` overrides it, and a small switch changes it on the spot.
 import { computed, nextTick, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowDown, BadgeCheck, Check, Globe, Mail, MapPin, MessageCircle, Pencil, Phone, Send, Share2, UserPlus } from '@lucide/vue'
+import { ArrowDown, Award, BadgeCheck, Banknote, Check, Globe, Languages, Mail, MapPin, MessageCircle, Pencil, Phone, Send, Share2, Timer, UserPlus } from '@lucide/vue'
 import { LOCALES, LOCALE_NAMES, locale, setLocale, t, type Locale } from '@/i18n'
 import { CATEGORY_KEYS, CATEGORY_NAMES, LICENCE_CATEGORIES, formatMoney } from '@/lib/domain'
 import { formatIsraeliPhone, normalizeIsraeliPhone, telHref, whatsappHref } from '@/lib/phone'
@@ -18,6 +18,7 @@ import AppLogo from '@/components/ui/AppLogo.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 import BusinessCard from '@/components/biz/BusinessCard.vue'
 import BrandIcon from '@/components/biz/BrandIcon.vue'
+import TemplateArt from '@/components/biz/TemplateArt.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -92,6 +93,27 @@ const links = computed(() => {
 
 const waHref = computed(() => (page.value?.phone ? whatsappHref(page.value.phone, t('biz.waText', { name: firstName.value })) : ''))
 const copied = ref(false)
+const layout = computed(() => (['road', 'sunrise', 'track'].includes(tpl.value) ? 'centre' : 'start'))
+
+interface Action { key: string; icon: unknown; label: string; href?: string; external?: boolean; run?: () => void; testid: string }
+const actions = computed<Action[]>(() => {
+  const p = page.value
+  const out: Action[] = []
+  if (p?.phone && p.whatsapp) out.push({ key: 'wa', icon: MessageCircle, label: t('biz.whatsapp'), href: waHref.value, external: true, testid: 'page-wa' })
+  if (p?.phone && p.show_phone) out.push({ key: 'call', icon: Phone, label: t('biz.call'), href: telHref(p.phone), testid: 'page-call' })
+  out.push({ key: 'save', icon: UserPlus, label: t('biz.save'), run: saveContact, testid: 'page-save' })
+  out.push({ key: 'share', icon: Share2, label: t('biz.share'), run: () => void share(), testid: 'page-share' })
+  return out
+})
+
+const chips = computed(() => {
+  const out: { key: string; icon: unknown; label: string; value: string; ltr?: boolean; testid?: string }[] = []
+  if (price.value) out.push({ key: 'price', icon: Banknote, label: t('publicPage.page.price'), value: price.value, ltr: true, testid: 'page-price' })
+  if (minutes.value) out.push({ key: 'minutes', icon: Timer, label: t('publicPage.page.length'), value: t('common.minutesShort', { n: minutes.value }) })
+  if (years.value) out.push({ key: 'years', icon: Award, label: t('biz.years'), value: `${years.value} ${t('biz.years')}`, testid: 'page-years' })
+  if (langNames.value.length) out.push({ key: 'langs', icon: Languages, label: t('biz.languages'), value: langNames.value.join(' · '), testid: 'page-languages' })
+  return out
+})
 function saveContact() {
   const p = page.value
   if (!p) return
@@ -210,23 +232,21 @@ function toForm() {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-paper" :class="`tpl-${tpl}`" :data-template="tpl">
+  <div class="biz-page min-h-dvh bg-paper" :class="[`tpl-${tpl}`, `lay-${layout}`]" :data-template="tpl">
     <!-- my draft: only I see it -->
     <div v-if="draft" class="draft-bar" role="status" data-testid="page-draft">
       <span class="clamp-2">{{ t('biz.draft') }}</span>
       <RouterLink to="/i/page" class="btn btn-plate h-9 shrink-0 px-3 text-sm"><Pencil :size="15" aria-hidden="true" />{{ t('biz.edit') }}</RouterLink>
     </div>
 
-    <header class="hero relative overflow-hidden" :class="state === 'ready' ? 'pb-14' : 'pb-10'">
-      <div v-if="state === 'ready' && page?.cover_url" class="cover" aria-hidden="true">
-        <img :src="page.cover_url" alt="" />
-      </div>
-      <div class="relative mx-auto max-w-lg px-6" style="padding-top: max(1rem, env(safe-area-inset-top))">
-        <div class="flex min-h-11 items-center justify-between gap-3">
-          <span class="flex items-center gap-2">
-            <AppLogo :size="30" :draw="state === 'ready'" class="logo" />
-            <span class="text-[0.9375rem] font-bold tracking-tight" style="color: var(--h-ink)">{{ t('common.appName') }}</span>
-          </span>
+    <header class="hero">
+      <!-- the stage: a cover photo, or the look's own artwork -->
+      <div class="stage">
+        <img v-if="state === 'ready' && page?.cover_url" :src="page.cover_url" alt="" class="cover" />
+        <TemplateArt v-else :template="tpl" />
+        <div class="shade" aria-hidden="true" />
+        <div class="topbar mx-auto max-w-lg px-5" style="padding-top: max(0.875rem, env(safe-area-inset-top))">
+          <span class="brand"><AppLogo :size="26" :draw="state === 'ready'" class="logo" /><span>{{ t('common.appName') }}</span></span>
           <div class="langs" role="group" :aria-label="t('publicPage.page.language')">
             <button
               v-for="l in LOCALES" :key="l" type="button" class="lang" :lang="l" :dir="l === 'ru' ? 'ltr' : 'rtl'"
@@ -236,50 +256,50 @@ function toForm() {
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- loading: the shape of the hero, so nothing jumps -->
-        <div v-if="state === 'loading'" class="pt-9" aria-busy="true" :aria-label="t('common.status.loading')">
-          <div class="flex items-end gap-4">
-            <div class="dim h-[5.5rem] w-[5.5rem] rounded-[1.3rem]" />
-            <div class="grid flex-1 gap-2"><div class="dim h-3 w-24 rounded-full" /><div class="dim h-8 w-48 rounded-xl" /></div>
-          </div>
-          <div class="dim mt-6 h-4 w-11/12 rounded-full" />
-          <div class="mt-7 grid grid-cols-4 gap-2"><div v-for="i in 4" :key="i" class="dim h-16 rounded-2xl" /></div>
+      <div class="id mx-auto max-w-lg px-5">
+        <!-- loading: the shape of what comes, so nothing jumps -->
+        <div v-if="state === 'loading'" aria-busy="true" :aria-label="t('common.status.loading')">
+          <div class="portrait dim" />
+          <div class="dim mt-4 h-3 w-24 rounded-full" /><div class="dim mt-2 h-8 w-52 rounded-xl" />
+          <div class="mt-6 grid grid-cols-3 gap-2"><div v-for="i in 3" :key="i" class="dim h-16 rounded-2xl" /></div>
         </div>
 
-        <!-- the instructor -->
         <template v-else-if="state === 'ready' && page">
-          <div class="mt-8 flex items-end gap-4">
-            <span class="plate" :class="{ photo: !!page.photo_url }" aria-hidden="true">
-              <img v-if="page.photo_url" :src="page.photo_url" alt="" data-testid="page-photo" />
-              <span v-else>{{ initials }}</span>
-            </span>
-            <div class="fade-up min-w-0 flex-1">
-              <p class="clamp-2 text-[0.8125rem] font-semibold" style="color: var(--accent)">{{ eyebrow }}</p>
-              <h1 class="display mt-1 text-balance" data-testid="page-name">{{ page.name }}</h1>
-            </div>
+          <span class="portrait" :class="{ initials: !page.photo_url }" aria-hidden="true">
+            <img v-if="page.photo_url" :src="page.photo_url" alt="" data-testid="page-photo" />
+            <span v-else>{{ initials }}</span>
+          </span>
+          <p class="eyebrow-h fade-up">{{ eyebrow }}</p>
+          <h1 class="name fade-up" data-testid="page-name">{{ page.name }}</h1>
+          <p v-if="page.headline" class="headline fade-up-2" data-testid="page-headline">{{ page.headline }}</p>
+          <div v-if="page.area || page.registry" class="meta fade-up-2">
+            <span v-if="page.area" class="meta-item"><MapPin :size="15" aria-hidden="true" /><span class="sr-only">{{ t('publicPage.page.area') }}: </span>{{ page.area }}</span>
+            <span v-if="page.registry" class="meta-item" data-testid="page-registry"><BadgeCheck :size="15" aria-hidden="true" />{{ page.registry.status === 'verified' ? t('registry.badgeVerified') : t('registry.badgeLinked') }} · {{ page.registry.school }}</span>
           </div>
-          <p v-if="page.registry" class="chip-h fade-up-2 mt-4" data-testid="page-registry">
-            <BadgeCheck :size="16" class="shrink-0" style="color: var(--accent)" aria-hidden="true" />
-            {{ page.registry.status === 'verified' ? t('registry.badgeVerified') : t('registry.badgeLinked') }} · {{ page.registry.school }}
-          </p>
-          <p v-if="page.headline" class="fade-up-2 mt-5 text-pretty text-[1.125rem] leading-snug" style="color: var(--h-ink)" data-testid="page-headline">{{ page.headline }}</p>
-          <p v-if="page.area" class="fade-up-2 mt-3 flex items-start gap-1.5 text-sm" style="color: var(--h-muted)">
-            <MapPin :size="16" class="mt-0.5 shrink-0" style="color: var(--accent)" aria-hidden="true" />
-            <span><span class="sr-only">{{ t('publicPage.page.area') }}: </span>{{ page.area }}</span>
-          </p>
 
-          <!-- one tap: call, WhatsApp, save, share -->
-          <nav class="actions fade-up-3 mt-6" :aria-label="t('biz.facts')" data-testid="page-actions">
-            <a v-if="page.phone && page.show_phone" :href="telHref(page.phone)" class="act" data-testid="page-call"><Phone :size="20" aria-hidden="true" /><span>{{ t('biz.call') }}</span></a>
-            <a v-if="page.phone && page.whatsapp" :href="waHref" target="_blank" rel="noopener" class="act" data-testid="page-wa"><MessageCircle :size="20" aria-hidden="true" /><span>{{ t('biz.whatsapp') }}</span></a>
-            <button type="button" class="act" data-testid="page-save" @click="saveContact"><UserPlus :size="20" aria-hidden="true" /><span>{{ t('biz.save') }}</span></button>
-            <button type="button" class="act" data-testid="page-share" @click="share">
-              <component :is="copied ? Check : Share2" :size="20" aria-hidden="true" /><span>{{ copied ? t('biz.copied') : t('biz.share') }}</span>
-            </button>
+          <!-- one tap: call, WhatsApp, save, share. The first is the loud one. -->
+          <nav class="actions fade-up-3" :style="{ '--n': actions.length }" :aria-label="t('biz.facts')" data-testid="page-actions">
+            <template v-for="(a, i) in actions" :key="a.key">
+              <a v-if="a.href" :href="a.href" :target="a.external ? '_blank' : undefined" :rel="a.external ? 'noopener' : undefined" class="act" :class="{ primary: i === 0 }" :data-testid="a.testid">
+                <component :is="a.icon" :size="20" aria-hidden="true" /><span>{{ a.label }}</span>
+              </a>
+              <button v-else type="button" class="act" :class="{ primary: i === 0 }" :data-testid="a.testid" @click="a.run?.()">
+                <component :is="a.key === 'share' && copied ? Check : a.icon" :size="20" aria-hidden="true" /><span>{{ a.key === 'share' && copied ? t('biz.copied') : a.label }}</span>
+              </button>
+            </template>
           </nav>
 
-          <section v-if="classes.length" class="mt-7" aria-labelledby="classes-title">
+          <!-- the numbers that matter, as chips: they read well whether there is one or five -->
+          <ul v-if="chips.length" class="chips fade-up-3" data-testid="page-facts">
+            <li v-for="c in chips" :key="c.key" class="chip-f" :class="{ hot: c.key === 'price' }" :data-testid="c.testid">
+              <component :is="c.icon" :size="15" aria-hidden="true" />
+              <span class="sr-only">{{ c.label }}: </span><bdi :dir="c.ltr ? 'ltr' : undefined">{{ c.value }}</bdi>
+            </li>
+          </ul>
+
+          <section v-if="classes.length" class="mt-6" aria-labelledby="classes-title">
             <h2 id="classes-title" class="mb-2.5 text-xs font-semibold" style="color: var(--h-muted)">{{ t('publicPage.page.classesTitle') }}</h2>
             <ul class="board" data-testid="page-classes">
               <li v-for="(c, i) in classes" :key="c" class="cell" :style="{ '--i': i }">
@@ -289,28 +309,13 @@ function toForm() {
             </ul>
           </section>
 
-          <dl v-if="price || minutes || years" class="facts fade-up-3 mt-6">
-            <div v-if="price" class="fact">
-              <dt>{{ t('publicPage.page.price') }}</dt>
-              <dd class="num" data-testid="page-price"><bdi dir="ltr">{{ price }}</bdi></dd>
-            </div>
-            <div v-if="minutes" class="fact">
-              <dt>{{ t('publicPage.page.length') }}</dt>
-              <dd class="num">{{ t('common.minutesShort', { n: minutes }) }}</dd>
-            </div>
-            <div v-if="years" class="fact">
-              <dt>{{ t('biz.years') }}</dt>
-              <dd class="num" data-testid="page-years"><bdi dir="ltr">{{ years }}+</bdi></dd>
-            </div>
-          </dl>
-
-          <a v-if="!sent" href="#join" class="btn btn-accent btn-lg btn-block fade-up-4 mt-7 h-auto whitespace-normal py-3 text-center leading-tight" @click.prevent="toForm">
+          <a v-if="!sent" href="#join" class="btn btn-accent btn-lg btn-block fade-up-4 mt-6 h-auto whitespace-normal py-3 text-center leading-tight" @click.prevent="toForm">
             {{ t('publicPage.page.cta', { name: firstName }) }}<ArrowDown :size="18" aria-hidden="true" />
           </a>
         </template>
 
         <!-- nothing to show -->
-        <div v-else class="fade-up pt-12">
+        <div v-else class="fade-up pt-2">
           <h1 class="h1 text-balance">{{ t(`publicPage.page.${state}.title`) }}</h1>
           <p class="mt-3 text-pretty text-[1.0625rem] leading-relaxed" style="color: var(--h-muted)">{{ t(`publicPage.page.${state}.body`) }}</p>
           <button v-if="state === 'error'" type="button" class="btn btn-accent mt-7" @click="load">{{ t('common.actions.retry') }}</button>
@@ -320,10 +325,11 @@ function toForm() {
 
     <main v-if="state === 'ready' && page" class="sheet relative mx-auto max-w-lg px-5 pt-6" style="padding-bottom: calc(2rem + env(safe-area-inset-bottom))">
       <section v-if="services.length" class="card fade-up mb-4 p-5" aria-labelledby="services-title" data-testid="page-services">
-        <h2 id="services-title" class="eyebrow mb-3">{{ t('biz.services') }}</h2>
-        <ul class="grid gap-0.5">
+        <h2 id="services-title" class="eyebrow mb-1">{{ t('biz.services') }}</h2>
+        <ul>
           <li v-for="(s, i) in services" :key="i" class="svc">
-            <span class="min-w-0">
+            <span class="svc-dot" aria-hidden="true" />
+            <span class="min-w-0 flex-1">
               <span class="block font-semibold">{{ s.title }}</span>
               <span v-if="s.note" class="block text-sm text-muted">{{ s.note }}</span>
             </span>
@@ -332,15 +338,9 @@ function toForm() {
         </ul>
       </section>
 
-      <section v-if="page.about || langNames.length" class="card fade-up mb-4 p-5" aria-labelledby="about-title">
+      <section v-if="page.about" class="card fade-up mb-4 p-5" aria-labelledby="about-title">
         <h2 id="about-title" class="eyebrow mb-2">{{ t('publicPage.page.about') }}</h2>
-        <p v-if="page.about" class="whitespace-pre-line text-pretty leading-relaxed text-ink-2" style="overflow-wrap: anywhere">{{ page.about }}</p>
-        <div v-if="langNames.length" :class="page.about ? 'mt-4' : ''">
-          <p class="mb-1.5 text-xs font-semibold text-muted">{{ t('biz.languages') }}</p>
-          <ul class="flex flex-wrap gap-1.5" data-testid="page-languages">
-            <li v-for="n in langNames" :key="n" class="tag tag-muted">{{ n }}</li>
-          </ul>
-        </div>
+        <p class="whitespace-pre-line text-pretty leading-relaxed text-ink-2" style="overflow-wrap: anywhere">{{ page.about }}</p>
       </section>
 
       <!-- the business card: tap to flip to the QR -->
@@ -468,126 +468,141 @@ function toForm() {
 </template>
 
 <style scoped>
-/* The board lights class by class after the portrait lands; then it answers the mark's three blinks. */
-.hero {
-  --t0: 260ms;
-  --step: 120ms;
-  --land: 1250ms;
-  background: var(--h-bg); color: var(--h-ink);
-}
+/* The page in four looks. Every colour comes from the look's variables (style.css, .tpl-*); the
+   layout differs too: night and paper sit at the inline start, road and sunrise are centred. */
+.hero { --land: 1250ms; background: var(--h-bg); color: var(--h-ink); padding-bottom: 3.25rem; }
+.tpl-sunrise .hero { background: linear-gradient(180deg, #ff5a72 0%, #8b4dff 100%); }
+.tpl-road .hero { background: #1c1f24; }
+.tpl-night .hero { background: #0d1015; }
+.tpl-track .hero { background: #111113; }
+.tpl-city .hero { background: #071326; }
 .logo { --blink-delay: var(--land); }
 
-/* A cover photo sits behind the hero and fades into its colour, so text stays readable on any photo. */
-.cover { position: absolute; inset: 0 0 auto; height: 15rem; }
-.cover img { width: 100%; height: 100%; object-fit: cover; animation: cover-in 900ms var(--ease-out-soft) both; }
-.cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, transparent 30%), linear-gradient(0deg, var(--cover-fade, #0f1218) 0%, transparent 85%); }
-.tpl-night .cover::after, .tpl-road .cover::after { --cover-fade: #13161b; }
-.tpl-sunrise .cover::after { --cover-fade: #ff5a72; }
-.tpl-paper .cover::after { --cover-fade: #fbfaf6; }
+.stage { position: relative; height: 13.5rem; overflow: hidden; }
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: cover-in 900ms var(--ease-out-soft) both; }
+.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / 0.28) 0%, transparent 38%, transparent 55%, var(--fade) 100%); }
+.tpl-night { --fade: #0d1015; }
+.tpl-road { --fade: #1c1f24; }
+.tpl-sunrise { --fade: #ff5a72; }
+.tpl-paper { --fade: #fbfaf6; }
+.tpl-track { --fade: #111113; --ring: #111113; }
+.tpl-city { --fade: #071326; --ring: #071326; }
+.tpl-paper .shade { background: linear-gradient(180deg, transparent 50%, var(--fade) 100%); }
 @keyframes cover-in { from { opacity: 0; transform: scale(1.06); } }
 
-.draft-bar {
-  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  padding: 0.6rem 1rem; padding-top: max(0.6rem, env(safe-area-inset-top));
-  background: var(--color-ink); color: #fff; font-size: 0.8125rem; font-weight: 600;
-}
-
-.langs { display: inline-flex; gap: 0.125rem; padding: 0.1875rem; border-radius: 999px; background: var(--h-chip); box-shadow: inset 0 0 0 1px var(--h-line); }
-.lang {
-  min-height: 2rem; padding-inline: 0.625rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--h-muted);
-  transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-.lang:hover { color: var(--h-ink); }
+.topbar { position: relative; z-index: 1; display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / 0.35); }
+.tpl-paper .brand { color: var(--color-ink); text-shadow: none; }
+.langs { display: inline-flex; gap: 0.125rem; padding: 0.1875rem; border-radius: 999px; background: rgb(0 0 0 / 0.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.tpl-paper .langs { background: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 1px var(--h-line); }
+.lang { min-height: 2rem; padding-inline: 0.625rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: rgb(255 255 255 / 0.8); transition: background-color var(--dur-fast), color var(--dur-fast); }
+.tpl-paper .lang { color: var(--color-ink-2); }
+.lang:hover { color: #fff; }
+.tpl-paper .lang:hover { color: var(--color-ink); }
 .lang[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
 
-.dim { background: var(--h-chip); animation: breathe 1.4s ease-in-out infinite alternate; }
-@keyframes breathe { to { opacity: 0.6; } }
-
-/* The portrait (or the initials on a learner plate), flipped into place like the opening scene's leaves. */
-.plate {
-  position: relative; display: grid; place-items: center; flex-shrink: 0; width: 5.5rem; aspect-ratio: 1; overflow: hidden;
-  border-radius: 26%; background: var(--accent); color: var(--accent-ink);
-  font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1;
-  box-shadow: 0 0 0 3px var(--h-line), 0 16px 34px -14px var(--accent-glow);
-  transform-origin: 50% 0; animation: flap 420ms var(--ease-out-soft) 120ms both;
+/* Who: the portrait rides over the stage's lower edge. */
+.id { position: relative; margin-top: -3.75rem; }
+.lay-centre .id { text-align: center; }
+.portrait {
+  position: relative; display: grid; place-items: center; width: 7rem; aspect-ratio: 1; overflow: hidden;
+  border-radius: 28%; background: var(--accent); color: var(--accent-ink); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+  box-shadow: 0 0 0 5px var(--ring, #0d1015), 0 18px 40px -16px var(--accent-glow);
+  animation: flap 480ms var(--ease-out-soft) 120ms both; transform-origin: 50% 0;
 }
-.plate img { width: 100%; height: 100%; object-fit: cover; }
-.plate:not(.photo)::after { content: ''; position: absolute; inset: 7.4%; border-radius: 19%; border: 2px solid currentColor; opacity: 0.85; pointer-events: none; }
-@keyframes flap {
-  0% { opacity: 0; transform: perspective(420px) rotateX(-96deg); filter: brightness(0.7); }
-  100% { opacity: 1; transform: none; filter: none; }
-}
+.lay-centre .portrait { margin-inline: auto; border-radius: 50%; }
+.tpl-road { --ring: #1c1f24; }
+.tpl-sunrise { --ring: #ff6d6a; }
+.tpl-paper { --ring: #fbfaf6; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait.initials::after { content: ''; position: absolute; inset: 7.5%; border-radius: inherit; border: 2px solid currentColor; opacity: 0.8; pointer-events: none; }
+.lay-centre .portrait.initials::after { border-radius: 50%; }
+.portrait.dim { animation: breathe 1.4s ease-in-out infinite alternate; background: var(--h-chip); box-shadow: 0 0 0 5px var(--ring, #0d1015); }
+@keyframes flap { 0% { opacity: 0; transform: perspective(420px) rotateX(-90deg); } 100% { opacity: 1; transform: none; } }
 
-.chip-h { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem; border-radius: 999px; background: var(--h-chip); font-size: 0.875rem; font-weight: 600; box-shadow: inset 0 0 0 1px var(--h-line); }
+.eyebrow-h { margin-top: 1rem; font-size: 0.8125rem; font-weight: 700; color: var(--accent); }
+.tpl-sunrise .eyebrow-h, .tpl-road .eyebrow-h { color: var(--h-muted); }
+.tpl-track .name { font-style: italic; letter-spacing: -0.045em; }
+.name { margin-top: 0.15rem; font-size: 2.25rem; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.tpl-paper .name { font-size: 2.6rem; }
+.headline { margin-top: 0.75rem; font-size: 1.125rem; line-height: 1.4; color: var(--h-ink); opacity: 0.88; text-wrap: pretty; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin-top: 0.75rem; font-size: 0.875rem; color: var(--h-muted); }
+.lay-centre .meta { justify-content: center; }
+.meta-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+.meta-item svg { color: var(--accent); flex-shrink: 0; }
+.tpl-sunrise .meta-item svg, .tpl-road .meta-item svg { color: var(--h-ink); }
 
-/* Four round buttons, like a phone's contact card. */
-.actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
+/* Actions: as many columns as there are buttons; the first carries the look's accent. */
+.actions { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.5rem; margin-top: 1.5rem; }
 .act {
   display: grid; justify-items: center; align-content: center; gap: 0.35rem; min-height: 4.25rem; padding: 0.6rem 0.25rem;
   border-radius: 1.125rem; background: var(--h-chip); color: var(--h-ink); box-shadow: inset 0 0 0 1px var(--h-line);
-  font-size: 0.75rem; font-weight: 700; text-align: center; line-height: 1.15;
-  transition: transform var(--dur-fast) var(--ease-out-soft), background-color var(--dur-fast);
+  font-size: 0.75rem; font-weight: 700; line-height: 1.15; text-align: center;
+  transition: transform var(--dur-fast) var(--ease-out-soft), filter var(--dur-fast);
 }
-.act svg { color: var(--accent); transition: transform 250ms var(--ease-out-soft); }
-.tpl-sunrise .act svg, .tpl-road .act svg { color: var(--h-ink); }
-.act:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--h-chip) 100%, var(--accent) 12%); }
-.act:hover svg { transform: scale(1.12); }
+.act.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 12px 26px -14px var(--accent-glow); }
+.act:hover { transform: translateY(-2px); filter: brightness(1.06); }
 .act:active { transform: scale(0.96); }
+.act svg { transition: transform 250ms var(--ease-out-soft); }
+.act:hover svg { transform: scale(1.12); }
 
-.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; padding: 0; list-style: none; }
+.lay-centre .chips { justify-content: center; }
+.chip-f { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding-inline: 0.8rem; border-radius: 999px; background: var(--h-chip); box-shadow: inset 0 0 0 1px var(--h-line); font-size: 0.875rem; font-weight: 700; }
+.chip-f svg { opacity: 0.75; }
+.chip-f.hot { background: var(--h-ink); color: var(--fade); box-shadow: none; }
+.chip-f.hot svg { opacity: 1; }
+
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .cell {
-  display: grid; align-content: center; justify-items: center; gap: 0.3rem; min-height: 4.25rem; padding: 0.55rem 0.4rem;
-  border-radius: 0.875rem; text-align: center; color: var(--h-ink);
+  display: grid; align-content: center; justify-items: center; gap: 0.3rem; min-height: 4rem; padding: 0.55rem 0.4rem; border-radius: 0.875rem; text-align: center;
   background: var(--h-chip); box-shadow: inset 0 0 0 1px var(--h-line);
-  animation:
-    light 1100ms var(--ease-out-soft) calc(var(--t0) + var(--i) * var(--step)) both,
-    echo 700ms linear var(--land) 3;
+  animation: light 1100ms var(--ease-out-soft) calc(260ms + var(--i) * 120ms) both;
 }
-.cell-code { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.cell-code { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
 .cell-name { font-size: 0.6875rem; font-weight: 500; line-height: 1.2; color: var(--h-muted); }
 @keyframes light {
   0% { opacity: 0.3; }
-  12% { color: var(--accent-ink); background: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 22px -2px var(--accent-glow); opacity: 1; }
-  100% { color: var(--h-ink); background: var(--h-chip); box-shadow: inset 0 0 0 1px var(--h-line); }
+  12% { color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 22px -2px var(--accent-glow); opacity: 1; }
+  100% { color: var(--h-ink); background: var(--h-chip); }
 }
-@keyframes echo {
-  0%, 57%, 100% { box-shadow: inset 0 0 0 1px var(--h-line); }
-  7%, 50% { box-shadow: inset 0 0 0 1px var(--accent); }
-}
-
-/* The instrument cluster: price, lesson length and years, gauges behind a hairline. */
-.facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; border-radius: 1.125rem; background: var(--h-chip); box-shadow: inset 0 0 0 1px var(--h-line); }
-.fact { padding: 0.875rem 1rem; }
-.fact + .fact { border-inline-start: 1px solid var(--h-line); }
-.fact dt { font-size: 0.75rem; font-weight: 600; color: var(--h-muted); }
-.fact dd { margin: 0.2rem 0 0; font-size: 1.5rem; font-weight: 700; line-height: 1.1; text-align: start; }
 
 .btn-accent { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 24px -10px var(--accent-glow); }
 .btn-accent:hover { transform: translateY(-1px); filter: brightness(1.04); }
 
-/* The paper sheet rides up over the hero like the app's other public screens. */
+.dim { background: var(--h-chip); animation: breathe 1.4s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: 0.55; } }
+
+.draft-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 1rem; padding-top: max(0.6rem, env(safe-area-inset-top)); background: var(--color-ink); color: #fff; font-size: 0.8125rem; font-weight: 600; }
+
+/* The paper sheet rides up over the hero. */
 .sheet { margin-top: -1.75rem; border-radius: 1.75rem 1.75rem 0 0; background: var(--color-paper); }
 
-.svc { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--color-line-2); }
-.svc:last-child { border-bottom: 0; }
+.svc { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0; }
+.svc + .svc { border-top: 1px dashed var(--color-line-2); }
+.svc-dot { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.tpl-sunrise .svc-dot { background: #ff5a72; box-shadow: 0 0 0 4px rgb(255 90 114 / 0.2); }
+.tpl-road .svc-dot { background: var(--color-plate); box-shadow: 0 0 0 4px rgb(255 212 59 / 0.25); }
 .svc-price { flex-shrink: 0; font-size: 1.0625rem; font-weight: 800; }
 
-.link-pill {
-  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding-inline: 0.9rem; border-radius: 999px;
-  background: var(--color-paper-2); color: var(--color-ink); font-size: 0.875rem; font-weight: 700;
-  transition: background-color var(--dur-fast), transform var(--dur-fast);
-}
+.link-pill { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding-inline: 0.9rem; border-radius: 999px; background: var(--color-paper-2); color: var(--color-ink); font-size: 0.875rem; font-weight: 700; transition: background-color var(--dur-fast), transform var(--dur-fast); }
 .link-pill:hover { background: var(--color-line); transform: translateY(-1px); }
 
+/* The join form takes the look's action colour: plate yellow, coral on sunrise, green on paper. */
+.biz-page { --act: var(--color-plate); --act-ink: var(--color-ink); }
+.tpl-sunrise.biz-page { --act: #ff4f7b; --act-ink: #fff; }
+.tpl-paper.biz-page { --act: var(--color-brand); --act-ink: #fff; }
+.tpl-track.biz-page { --act: #ff3b30; --act-ink: #fff; }
+.tpl-city.biz-page { --act: #12b39a; --act-ink: #fff; }
+.sheet .btn-plate { background: var(--act); color: var(--act-ink); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--act) 70%, transparent); }
+.sheet .pick[aria-pressed='true'] { background: var(--act); border-color: var(--act); color: var(--act-ink); }
 .pick { flex-direction: column; gap: 0.3rem; min-height: 4rem; padding-block: 0.6rem; }
-
 .hp { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; inset-inline-start: -9999px; }
-
 .powered { transition: background-color var(--dur-fast), color var(--dur-fast); }
 .powered:hover { background: var(--color-paper-2); color: var(--color-ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate, .cell, .dim, .cover img { animation: none; }
+  .portrait, .cell, .dim, .cover { animation: none; }
   .lang, .powered, .act, .act svg, .link-pill { transition: none; }
 }
 </style>

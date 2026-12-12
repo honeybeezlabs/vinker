@@ -275,3 +275,13 @@
   --h-ink: var(--color-ink); --h-muted: var(--color-ink-2); --h-chip: rgb(11 13 18 / 0.045); --h-line: rgb(11 13 18 / 0.1);
   --accent: var(--color-brand); --accent-ink: #fff; --accent-glow: rgb(18 161 80 / 0.4);
 }
+.tpl-track {
+  --h-bg: linear-gradient(160deg, #1d1d1f 0%, #111113 100%);
+  --h-ink: #fff; --h-muted: rgb(255 255 255 / 0.68); --h-chip: rgb(255 255 255 / 0.07); --h-line: rgb(255 255 255 / 0.13);
+  --accent: #ff3b30; --accent-ink: #fff; --accent-glow: rgb(255 59 48 / 0.5);
+}
+.tpl-city {
+  --h-bg: linear-gradient(180deg, #0b1f3a 0%, #071326 100%);
+  --h-ink: #fff; --h-muted: rgb(220 235 255 / 0.7); --h-chip: rgb(120 200 255 / 0.09); --h-line: rgb(150 210 255 / 0.16);
+  --accent: #2de0c2; --accent-ink: #04121f; --accent-glow: rgb(45 224 194 / 0.45);
+}

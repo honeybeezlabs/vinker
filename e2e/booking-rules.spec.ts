@@ -103,6 +103,7 @@ test('the nearest-free-slot shortcut selects a real slot, and the student can ed
 
   await page.goto('/s/me')
   await expect(page.getByText('המורה שלך')).toBeVisible()
+  await page.getByTestId('account-tile-profile').click()
   await page.getByLabel('טלפון נייד').fill('054-999-8877')
   await page.getByRole('button', { name: 'שמירת הפרטים' }).click()
   await expect(page.getByText('הפרטים נשמרו')).toBeVisible()

@@ -114,7 +114,7 @@ function exportCsv() {
         </div>
       </EmptyState>
       <EmptyState v-else :title="t('finance.empty.title')" :text="noPrice ? t('start.empty.noPriceText') : t('finance.empty.balancesText')">
-        <RouterLink v-if="noPrice" to="/i/settings" class="btn btn-plate btn-sm"><Settings :size="16" />{{ t('start.actions.setPrice') }}</RouterLink>
+        <RouterLink v-if="noPrice" to="/i/settings/prices" class="btn btn-plate btn-sm"><Settings :size="16" />{{ t('start.actions.setPrice') }}</RouterLink>
         <button v-else type="button" class="btn btn-plate btn-sm" @click="payFor = { id: null, suggested: null }"><Plus :size="16" :stroke-width="2.6" />{{ t('start.actions.recordPayment') }}</button>
       </EmptyState>
     </template>

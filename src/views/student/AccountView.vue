@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The student's own corner: their details, photo and spoken language, their instructor, the rules, feedback, privacy, install, sign out.
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { Phone, MessageCircle, LogOut, Camera, X, MessageSquareHeart, ChevronLeft } from '@lucide/vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Phone, MessageCircle, LogOut, Camera, X, MessageSquareHeart, ChevronLeft, UserRound, Smartphone, ShieldCheck } from '@lucide/vue'
 import { locale, t } from '@/i18n'
 import { updateMyDetails } from '@/lib/api'
 import { humanError } from '@/lib/errors'
@@ -21,11 +21,19 @@ import TourEntry from '@/components/tour/TourEntry.vue'
 import InstallCard from '@/components/device/InstallCard.vue'
 import DevicePermissionsCard from '@/components/device/DevicePermissionsCard.vue'
 import PhotoCropSheet from '@/components/ui/PhotoCropSheet.vue'
+import SectionTile from '@/components/ui/SectionTile.vue'
+import TopBar from '@/components/ui/TopBar.vue'
 import { loadPhotos, photoPathFor, photoUrl, removePhoto, updateMyProfile, uploadPhoto } from '@/lib/profile'
 import { SPOKEN_LANGUAGES, languageName } from '@/lib/translate'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+// The account is a short hub; details, the app and privacy each open on their own screen (/s/me/<section>).
+const SECTIONS = ['profile', 'app', 'privacy'] as const
+type Section = (typeof SECTIONS)[number]
+const section = computed<Section | null>(() => ((SECTIONS as readonly string[]).includes(String(route.params.section)) ? (route.params.section as Section) : null))
+const tileIcons: Record<Section, unknown> = { profile: UserRound, app: Smartphone, privacy: ShieldCheck }
 const toast = useToast()
 const { instructor, rules, ensure } = useStudentContext()
 
@@ -99,6 +107,8 @@ onMounted(() => { void ensure() })
 
 <template>
   <main class="screen">
+    <TopBar v-if="section" :title="t(`student.account.hub.${section}.title`)" back="/s/me" />
+    <template v-if="!section">
     <header class="fade-up mb-7 flex items-center gap-4">
       <PlateAvatar :name="auth.profile?.full_name || '?'" :size="64" joined :photo="myPhoto" />
       <div class="min-w-0">
@@ -127,7 +137,12 @@ onMounted(() => { void ensure() })
       </dl>
     </section>
 
-    <section class="fade-up-2 mb-8">
+    <nav class="card fade-up-2 mb-8 overflow-hidden" data-testid="account-hub">
+      <SectionTile v-for="x in SECTIONS" :key="x" :to="`/s/me/${x}`" :icon="tileIcons[x] as never" :title="t(`student.account.hub.${x}.title`)" :text="t(`student.account.hub.${x}.text`)" :testid="`account-tile-${x}`" />
+    </nav>
+    </template>
+
+    <section v-if="section === 'profile'" class="fade-up-2 mb-8">
       <p class="eyebrow mb-2">{{ t('student.account.myDetails') }}</p>
       <form class="grid gap-3" @submit.prevent="save">
         <TextField v-model="fullName" :label="t('student.account.fullName')" autocomplete="name" />
@@ -137,7 +152,7 @@ onMounted(() => { void ensure() })
       </form>
     </section>
 
-    <section class="fade-up-2 mb-8" data-testid="my-profile">
+    <section v-if="section === 'profile'" class="fade-up-2 mb-8" data-testid="my-profile">
       <p class="eyebrow mb-2">{{ t('profile.account.title') }}</p>
       <div class="card grid gap-4 p-4">
         <div class="flex items-center gap-4">
@@ -166,6 +181,7 @@ onMounted(() => { void ensure() })
       </div>
     </section>
 
+    <template v-if="!section">
     <StudentDocsLink class="fade-up-2 mb-8" />
 
     <button type="button" class="card card-press fade-up-3 mb-8 flex w-full items-center gap-4 p-4 text-start" data-testid="feedback-entry" @click="feedbackOpen = true">
@@ -176,17 +192,19 @@ onMounted(() => { void ensure() })
       </span>
       <ChevronLeft :size="18" class="dir-icon shrink-0 text-line-2" />
     </button>
+</template>
 
-    <TourEntry role="student" class="fade-up-3 mb-8" />
-    <InstallCard class="fade-up-3 mb-8" />
-    <DevicePermissionsCard class="fade-up-3 mb-8" />
+    <template v-if="section === 'app'">
+      <PreferencesCard class="fade-up-3 mb-8" />
+      <TourEntry role="student" class="fade-up-3 mb-8" />
+      <InstallCard class="fade-up-3 mb-8" />
+      <DevicePermissionsCard class="fade-up-3 mb-8" />
+    </template>
 
-    <PreferencesCard class="fade-up-3 mb-8" />
-
-    <PrivacyCard class="fade-up-3 mb-8" />
+    <PrivacyCard v-if="section === 'privacy'" class="fade-up-3 mb-8" />
 
 
-    <button type="button" class="btn btn-ghost btn-block" @click="signOut"><LogOut :size="18" />{{ t('student.account.signOut') }}</button>
+    <button v-if="!section" type="button" class="btn btn-ghost btn-block" @click="signOut"><LogOut :size="18" />{{ t('student.account.signOut') }}</button>
 
     <FeedbackSheet :open="feedbackOpen" @close="feedbackOpen = false" />
     <PhotoCropSheet :file="cropFile" @done="onCropped" @cancel="cropFile = null" />

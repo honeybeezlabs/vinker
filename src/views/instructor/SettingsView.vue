@@ -6,8 +6,8 @@ import RegistryCard from '@/components/instructor/RegistryCard.vue'
 import DevicePermissionsCard from '@/components/device/DevicePermissionsCard.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
-import { useRouter } from 'vue-router'
-import { LogOut, Link2, Trash2, Ban, Plus, Lock, CalendarCog } from '@lucide/vue'
+import { useRoute, useRouter } from 'vue-router'
+import { LogOut, Link2, Trash2, Ban, Plus, Lock, CalendarCog, UserRound, Banknote, ListChecks, BellRing, IdCard, Smartphone, ShieldCheck } from '@lucide/vue'
 import { priceUnpricedLessons, unpricedLessonsCount, deleteSkill, getMyBusiness, saveMyBusiness, listSkills, activeInvitation, createInvitation, listAvailability, removeBlockedTime, setAvailability, upcomingBlockedTimes, updateInstructorRules, updateProfile } from '@/lib/api'
 import { humanError } from '@/lib/errors'
 import { SKILL_TRACKS, addTrackSkill, groupByTrack, type SkillTrack } from '@/lib/curriculum'
@@ -27,9 +27,36 @@ import PreferencesCard from '@/components/platform/PreferencesCard.vue'
 import PublicPageCard from '@/components/pilot/PublicPageCard.vue'
 import AutoRemindersCard from '@/components/quick/AutoRemindersCard.vue'
 import PrivacyCard from '@/components/pilot/PrivacyCard.vue'
+import SectionTile from '@/components/ui/SectionTile.vue'
+import { formatMoney } from '@/lib/domain'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+
+// Settings is a hub of categories; each opens on its own screen (/i/settings/<section>).
+type Section = 'profile' | 'prices' | 'booking' | 'curriculum' | 'messages' | 'page' | 'app' | 'privacy'
+const PERSONAL: Section[] = ['profile', 'page', 'app', 'privacy']
+const section = computed(() => {
+  const s = String(route.params.section ?? '') as Section
+  return s && !(auth.acting && PERSONAL.includes(s)) ? s : null
+})
+const tiles = computed(() => {
+  const price = Number(auth.currentInstructor?.lesson_price ?? 0)
+  const r = auth.currentInstructor
+  const all: { key: Section; icon: unknown; text?: string; tone?: 'muted' | 'danger' }[] = [
+    { key: 'profile', icon: UserRound, text: auth.instructor?.business_name || undefined },
+    { key: 'prices', icon: Banknote, text: price > 0 ? formatMoney(price) : t('settings.hub.noPrice'), tone: price > 0 ? 'muted' : 'danger' },
+    { key: 'booking', icon: CalendarCog, text: r ? `${t('common.minutesShort', { n: r.lesson_minutes })} · ${t('settings.rules.days', { count: r.max_days_ahead })}` : undefined },
+    { key: 'curriculum', icon: ListChecks, text: skills.value.length ? t('settings.hub.skills', { count: skills.value.length }) : undefined },
+    { key: 'messages', icon: BellRing },
+    { key: 'page', icon: IdCard },
+    { key: 'app', icon: Smartphone },
+    { key: 'privacy', icon: ShieldCheck },
+  ]
+  return all.filter((x) => !(auth.acting && PERSONAL.includes(x.key)))
+})
+const sectionTitle = computed(() => (section.value ? t(`settings.hub.${section.value}.title`) : t('settings.title')))
 const toast = useToast()
 
 const fullName = ref(auth.profile?.full_name ?? '')
@@ -166,10 +193,10 @@ onMounted(load)
 
 <template>
   <main class="screen">
-    <TopBar :title="t('settings.title')" back="/i/more" />
+    <TopBar :title="sectionTitle" :back="section ? '/i/settings' : '/i/more'" />
 
     <!-- Running an employee's diary: these are their settings; my profile and personal cards wait in mine. -->
-    <section v-if="auth.acting" class="cockpit fade-up mb-6 flex items-start gap-3 p-4" data-testid="settings-acting">
+    <section v-if="auth.acting && !section" class="cockpit fade-up mb-6 flex items-start gap-3 p-4" data-testid="settings-acting">
       <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-plate text-ink"><CalendarCog :size="19" /></span>
       <span class="min-w-0 flex-1">
         <span class="block font-bold leading-snug">{{ t('team.settings.actingTitle', { name: auth.actingName }) }}</span>
@@ -177,8 +204,22 @@ onMounted(load)
       </span>
     </section>
 
-    <section v-if="!auth.acting" class="mb-7">
-      <h2 class="h2 mb-2">{{ t('settings.profile.title') }}</h2>
+    <!-- the hub -->
+    <template v-if="!section">
+      <nav class="card fade-up mb-6 overflow-hidden" :aria-label="t('settings.title')" data-testid="settings-hub">
+        <SectionTile
+          v-for="x in tiles" :key="x.key" :to="`/i/settings/${x.key}`" :icon="x.icon as never" :title="t(`settings.hub.${x.key}.title`)"
+          :text="x.text ?? t(`settings.hub.${x.key}.text`)" :tone="x.tone" :testid="`settings-tile-${x.key}`"
+        />
+      </nav>
+      <section class="mb-7 grid gap-2">
+        <button type="button" class="btn btn-secondary btn-block" @click="openInvite"><Link2 :size="18" />{{ t('settings.invite') }}</button>
+        <button v-if="!auth.acting" type="button" class="btn btn-ghost btn-block" @click="signOut"><LogOut :size="18" />{{ t('settings.signOut') }}</button>
+      </section>
+    </template>
+
+    <section v-if="section === 'profile'" class="mb-7">
+      <h2 class="sr-only">{{ t('settings.profile.title') }}</h2>
       <div class="grid gap-3">
         <TextField v-model="fullName" :label="t('settings.profile.fullName')" />
         <TextField v-model="phone" :label="t('settings.profile.phone')" inputmode="tel" ltr placeholder="052-1234567" />
@@ -191,10 +232,10 @@ onMounted(load)
       </div>
     </section>
 
-    <RegistryCard v-if="!auth.acting" class="mb-7" />
+    <RegistryCard v-if="section === 'profile'" class="mb-7" />
 
-    <section id="prices" class="mb-7 scroll-mt-6">
-      <h2 class="h2 mb-1">{{ t('settings.prices.title') }}</h2>
+    <section v-if="section === 'prices'" id="prices" class="mb-7 scroll-mt-6">
+      <h2 class="sr-only">{{ t('settings.prices.title') }}</h2>
       <p class="mb-3 text-sm text-muted">{{ pricesLocked ? t('team.employee.pricesHint') : t('settings.prices.hint') }}</p>
       <div class="grid grid-cols-2 gap-3">
         <div class="field"><label class="field-label" for="price-lesson">{{ t('settings.prices.lesson') }}</label><input id="price-lesson" v-model.number="prices.lesson_price" type="number" inputmode="decimal" min="0" class="input num" dir="ltr" style="text-align: start" :readonly="pricesLocked" :aria-readonly="pricesLocked" :class="{ locked: pricesLocked }" /></div>
@@ -212,6 +253,7 @@ onMounted(load)
       </div>
     </section>
 
+    <template v-if="section === 'booking'">
     <p v-if="settingsLocked" class="mb-4 flex items-center gap-2 rounded-xl bg-paper-2 px-3 py-2.5 text-sm font-semibold text-ink-2" data-testid="settings-locked">
       <Lock :size="15" class="shrink-0" /><span class="clamp-2">{{ t('team.perms.settingsLocked', { school: auth.employedAt || t('team.employee.aSchool') }) }}</span>
     </p>
@@ -253,9 +295,10 @@ onMounted(load)
       </div>
       <p v-else class="text-sm text-muted">{{ t('settings.blocks.empty') }}</p>
     </section>
+</template>
 
-    <section class="mb-7">
-      <h2 class="h2 mb-1">{{ t('settings.curriculum.title') }}</h2>
+    <section v-if="section === 'curriculum'" class="mb-7">
+      <h2 class="sr-only">{{ t('settings.curriculum.title') }}</h2>
       <p class="mb-3 text-sm text-muted">{{ t('settings.curriculum.hint') }}</p>
       <!-- one card per vehicle track; "every track" first, then car, motorcycle, heavy, bus, tractor -->
       <div v-for="g in skillGroups" :key="g.track" class="mb-3" :data-testid="`skills-${g.track}`">
@@ -280,25 +323,15 @@ onMounted(load)
       </form>
     </section>
 
-    <AutoRemindersCard class="mb-7" />
-
-    <!-- Personal: my public page, my preferences, my privacy. Hidden while running an employee's diary. -->
-    <template v-if="!auth.acting">
-      <PublicPageCard class="mb-7" />
-
+    <AutoRemindersCard v-if="section === 'messages'" class="mb-7" />
+    <PublicPageCard v-if="section === 'page'" class="mb-7" />
+    <template v-if="section === 'app'">
       <PreferencesCard class="mb-7" />
-
-      <PrivacyCard class="mb-7" />
+      <TourEntry role="instructor" class="mb-7" />
+      <InstallCard class="mb-7" />
+      <DevicePermissionsCard class="mb-7" />
     </template>
-
-    <TourEntry v-if="!auth.acting" role="instructor" class="mb-7" />
-    <InstallCard v-if="!auth.acting" class="mb-7" />
-    <DevicePermissionsCard v-if="!auth.acting" class="mb-7" />
-
-    <section class="mb-7 grid gap-2">
-      <button type="button" class="btn btn-secondary btn-block" @click="openInvite"><Link2 :size="18" />{{ t('settings.invite') }}</button>
-      <button v-if="!auth.acting" type="button" class="btn btn-ghost btn-block" @click="signOut"><LogOut :size="18" />{{ t('settings.signOut') }}</button>
-    </section>
+    <PrivacyCard v-if="section === 'privacy'" class="mb-7" />
 
     <BlockTimeSheet :open="blockOpen" @close="blockOpen = false" @saved="load" />
     <InviteSheet :open="!!inviteToken" :token="inviteToken" @close="inviteToken = null" />

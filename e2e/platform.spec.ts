@@ -68,7 +68,7 @@ test('theory practice runs on the official bank', async ({ page }) => {
 test('switching to Russian turns the app left-to-right and back', async ({ page }) => {
   await signIn(page, SEED.student.email)
   await expect(page).toHaveURL(/\/s$/)
-  await page.goto('/s/me')
+  await page.goto('/s/me/app')
   await page.getByRole('button', { name: 'Русский' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru')

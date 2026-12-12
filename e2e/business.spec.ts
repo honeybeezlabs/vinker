@@ -6,7 +6,7 @@ import { SEED, signIn } from './helpers'
 test('an instructor saves a business number; a wrong one is refused; clearing removes it', async ({ page }) => {
   await signIn(page, SEED.instructor.email)
   await expect(page).toHaveURL(/\/i$/)
-  await page.goto('/i/settings')
+  await page.goto('/i/settings/profile')
   const field = page.getByTestId('business-id')
   const input = field.locator('input')
   const save = page.locator('section', { has: field }).getByRole('button', { name: 'שמירה' })

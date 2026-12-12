@@ -146,13 +146,13 @@ for (const locale of ['he', 'ar', 'ru']) {
       page.on('console', (m) => { if (m.type() === 'error' || /Vue warn/.test(m.text())) logs.push(m.text().slice(0, 160)) })
       await signIn(page, SEED.instructor.email)
       await expect(page).toHaveURL(/\/i$/)
-      if (locale !== 'he') await useLanguage(page, locale, '/i/settings')
+      if (locale !== 'he') await useLanguage(page, locale, '/i/settings/app')
       const L = (label: string) => `${locale}:${label}`
       const screens: Array<[string, string]> = [
         ['dashboard', '/i'], ['calendar', '/i/calendar'], ['students', '/i/students'],
         ...['overview', 'lessons', 'skills', 'test', 'money', 'docs', 'notes'].map((t) => [`student:${t}`, `/i/students/${NOA}?tab=${t}`] as [string, string]),
         ['tests', '/i/tests'], ['more', '/i/more'], ['vehicles', '/i/vehicles'], ['vehicle', `/i/vehicles/${YARIS}`],
-        ['finance', '/i/finance'], ['reports', '/i/reports'], ['settings', '/i/settings'], ['page-builder', '/i/page'], ['notifications', '/i/notifications'],
+        ['finance', '/i/finance'], ['reports', '/i/reports'], ['settings', '/i/settings'], ...['profile', 'prices', 'booking', 'curriculum', 'messages', 'page', 'app', 'privacy'].map((x) => [`settings-${x}`, `/i/settings/${x}`] as [string, string]), ['page-builder', '/i/page'], ['notifications', '/i/notifications'],
         ['school', '/i/school'], ['team', '/i/team'],
       ]
       for (const [label, path] of screens) { await page.goto(path); await audit(page, L(label)) }
@@ -165,8 +165,8 @@ for (const locale of ['he', 'ar', 'ru']) {
       await page.goto('/i/tests'); await page.getByRole('tab', { name: new RegExp(esc(tr(locale, 'רשימת הטסטים'))) }).click(); await audit(page, L('tests:list'))
       await page.goto('/i/students'); await page.getByTestId('import-open').click(); await audit(page, L('sheet:import')); await page.keyboard.press('Escape')
       await page.goto('/i/more'); await page.getByTestId('feedback-entry').click(); await audit(page, L('sheet:feedback')); await page.keyboard.press('Escape')
-      await auditTour(page, '/i/settings', L)
-      if (locale !== 'he') await useLanguage(page, 'he', '/i/settings')
+      await auditTour(page, '/i/settings/app', L)
+      if (locale !== 'he') await useLanguage(page, 'he', '/i/settings/app')
       for (const l of logs) findings.push({ screen: L('console'), width, kind: 'console', el: l })
     })
 
@@ -186,9 +186,9 @@ for (const locale of ['he', 'ar', 'ru']) {
       await page.evaluate(() => localStorage.setItem('hege:locale', 'he'))
       await signIn(page, SEED.student.email)
       await expect(page).toHaveURL(/\/s$/)
-      if (locale !== 'he') await useLanguage(page, locale, '/s/me')
+      if (locale !== 'he') await useLanguage(page, locale, '/s/me/app')
       for (const [label, path] of [['s:home', '/s'], ['s:book', '/s/book'], ['s:lessons', '/s/lessons'], ['s:progress', '/s/progress'], ['s:theory', '/s/theory'],
-        ['s:documents', '/s/documents'], ['s:me', '/s/me'], ['s:notifications', '/s/notifications']] as const) {
+        ['s:documents', '/s/documents'], ['s:me', '/s/me'], ['s:me-profile', '/s/me/profile'], ['s:me-app', '/s/me/app'], ['s:me-privacy', '/s/me/privacy'], ['s:notifications', '/s/notifications']] as const) {
         await page.goto(path); await audit(page, L(label))
       }
       await page.goto('/s/progress')
@@ -196,12 +196,12 @@ for (const locale of ['he', 'ar', 'ru']) {
       await page.goto('/s/theory'); await page.getByRole('button', { name: tr(locale, 'התחלת תרגול') }).click(); await audit(page, L('s:theory:round'))
       await page.goto('/s/documents'); await page.locator('a[href^="/s/sign/"]').first().click(); await audit(page, L('s:sign'))
       // The photo editor, over a wide image.
-      await page.goto('/s/me')
+      await page.goto('/s/me/profile')
       const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 500; const x = c.getContext('2d')!; x.fillStyle = '#2f6bff'; x.fillRect(0, 0, 900, 500); return c.toDataURL('image/png').split(',')[1]! })
       await page.getByTestId('my-photo-input').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
       await page.getByTestId('photo-crop').waitFor(); await audit(page, L('s:photo-crop')); await page.keyboard.press('Escape')
-      await auditTour(page, '/s/me', L)
-      if (locale !== 'he') await useLanguage(page, 'he', '/s/me')
+      await auditTour(page, '/s/me/app', L)
+      if (locale !== 'he') await useLanguage(page, 'he', '/s/me/app')
       for (const l of logs) findings.push({ screen: L('console'), width, kind: 'console', el: l })
     })
   }

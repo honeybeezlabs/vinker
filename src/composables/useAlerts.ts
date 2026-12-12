@@ -35,7 +35,7 @@ export function useAlerts() {
     // whoever sets the price (an employee's prices are the school's).
     const priceOwner = auth.employedAt === null || auth.acting
     if (priceOwner && auth.currentInstructor && Number(auth.currentInstructor.lesson_price ?? 0) <= 0 && (students.data.value ?? []).some((s) => !s.is_demo)) {
-      out.push({ id: 'no-price', tone: 'danger', title: t('alerts.noPriceTitle'), text: t('alerts.noPriceText'), to: '/i/settings#prices' })
+      out.push({ id: 'no-price', tone: 'danger', title: t('alerts.noPriceTitle'), text: t('alerts.noPriceText'), to: '/i/settings/prices' })
     }
     // listVehicles also returns school vehicles shared by others; their papers are their owner's job.
     for (const v of (vehicles.data.value ?? []).filter((x) => x.instructor_id === auth.instructorId)) {

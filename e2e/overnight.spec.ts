@@ -43,7 +43,7 @@ test('the accessibility statement is public and names HoneyBeez as the contact',
 test('settings show what this device allows', async ({ page }) => {
   await signIn(page, SEED.instructor.email)
   await expect(page).toHaveURL(/\/i$/)
-  await page.goto('/i/settings')
+  await page.goto('/i/settings/app')
   const perms = page.getByTestId('device-permissions')
   await expect(perms).toBeVisible()
   await expect(perms.getByTestId('perm-camera')).toBeVisible()

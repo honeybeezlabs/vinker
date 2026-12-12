@@ -41,7 +41,7 @@ test('a payment request from the student file reaches the student in the app', a
 test('the automatic reminders card saves the lead time and turns off and on', async ({ page }) => {
   await signIn(page, SEED.instructor.email)
   await expect(page).toHaveURL(/\/i$/)
-  await page.goto('/i/settings')
+  await page.goto('/i/settings/messages')
   const card = page.getByTestId('auto-reminders-card')
   await card.scrollIntoViewIfNeeded()
   // Dana is seeded with reminders a day before.

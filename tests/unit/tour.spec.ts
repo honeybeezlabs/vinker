@@ -23,7 +23,8 @@ describe('tour stops', () => {
       if (s.target) expect(src).toContain(`tour: '${s.target}'`)
       expect(s.route.startsWith(prefix)).toBe(true)
       const child = s.route.slice(prefix.length + 1)
-      expect(router).toContain(`path: '${child}'`)
+      // A route may take an optional section after it ('me/:section?').
+      expect(router).toMatch(new RegExp(`path: '${child}(/:[a-z]+\\?)?'`))
     }
   })
   it.each([['he', he], ['ar', ar], ['ru', ru]] as const)('%s: every stop has a title and a text', (_l, copy) => {

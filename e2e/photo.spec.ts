@@ -19,7 +19,7 @@ async function widePng(page: Page): Promise<Buffer> {
 test('a student frames a new photo before it is saved, as a square', async ({ page }) => {
   await signIn(page, SEED.student.email)
   await expect(page).toHaveURL(/\/s$/)
-  await page.goto('/s/me')
+  await page.goto('/s/me/profile')
   const png = await widePng(page)
   const input = page.getByTestId('my-photo-input')
 

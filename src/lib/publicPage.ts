@@ -41,8 +41,8 @@ export interface PublicPage {
   services: PageService[]
 }
 
-export type PageTemplate = 'night' | 'road' | 'sunrise' | 'paper'
-export const PAGE_TEMPLATES: readonly PageTemplate[] = ['night', 'road', 'sunrise', 'paper']
+export type PageTemplate = 'night' | 'road' | 'sunrise' | 'paper' | 'track' | 'city'
+export const PAGE_TEMPLATES: readonly PageTemplate[] = ['night', 'road', 'track', 'city', 'sunrise', 'paper']
 export interface PageService { title: string; price?: number | null; note?: string | null }
 
 /** Public URL of an image in the public `pages` bucket. */

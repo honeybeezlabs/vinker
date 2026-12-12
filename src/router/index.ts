@@ -43,7 +43,7 @@ const router = createRouter({
         { path: 'calendar', name: 'i-calendar', component: () => import('@/views/instructor/CalendarView.vue') },
         { path: 'students', name: 'i-students', component: () => import('@/views/instructor/StudentsView.vue') },
         { path: 'students/:id', name: 'i-student', component: () => import('@/views/instructor/StudentDetailView.vue') },
-        { path: 'settings', name: 'i-settings', component: () => import('@/views/instructor/SettingsView.vue') },
+        { path: 'settings/:section?', name: 'i-settings', component: () => import('@/views/instructor/SettingsView.vue') },
         { path: 'tests', name: 'i-tests', component: () => import('@/views/instructor/TestsView.vue') },
         { path: 'more', name: 'i-more', component: () => import('@/views/instructor/MoreView.vue') },
         { path: 'vehicles', name: 'i-vehicles', component: () => import('@/views/instructor/VehiclesView.vue') },
@@ -64,7 +64,7 @@ const router = createRouter({
         { path: '', name: 's-home', component: () => import('@/views/student/HomeView.vue') },
         { path: 'book', name: 's-book', component: () => import('@/views/student/BookView.vue') },
         { path: 'lessons', name: 's-lessons', component: () => import('@/views/student/LessonsView.vue') },
-        { path: 'me', name: 's-me', component: () => import('@/views/student/AccountView.vue') },
+        { path: 'me/:section?', name: 's-me', component: () => import('@/views/student/AccountView.vue') },
         { path: 'progress', name: 's-progress', component: () => import('@/views/student/ProgressView.vue') },
         { path: 'notifications', name: 's-notifications', component: () => import('@/views/NotificationsView.vue') },
         { path: 'theory', name: 's-theory', component: () => import('@/views/student/TheoryView.vue') },
@@ -92,6 +92,10 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.init()
   const signedIn = !!auth.session
+
+  // Old anchors into the long settings screen open the matching category.
+  const OLD: Record<string, string> = { '#prices': 'prices', '#public-page': 'page' }
+  if (to.path === '/i/settings' && OLD[to.hash]) return { path: `/i/settings/${OLD[to.hash]}` }
 
   if (to.meta.auth && !signedIn) return { name: 'auth', query: { next: to.fullPath } }
   if (to.meta.guest && signedIn) return homeFor(auth.role, auth.peekPendingInvite())

@@ -80,7 +80,11 @@
     "nightHint": "כהה ויוקרתי",
     "roadHint": "אספלט וקווי נתיב",
     "sunriseHint": "חם ומזמין",
-    "paperHint": "נקי ופשוט"
+    "paperHint": "נקי ופשוט",
+    "track": "מסלול",
+    "city": "עיר",
+    "trackHint": "ספורטיבי, לאופנועים",
+    "cityHint": "קו רקיע בלילה"
   },
   "done": {
     "title": "הדף באוויר!",
