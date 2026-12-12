@@ -5,7 +5,7 @@
 // the instructor's roster. One of four looks (instructor_pages.template). The instructor's own page,
 // while still a draft, opens here as a preview with a banner. Language follows the device
 // (hege:locale), `?lang=ar|ru|he` overrides it, and a small switch changes it on the spot.
-import { computed, nextTick, onUnmounted, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect, type Directive } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowDown, Award, BadgeCheck, Banknote, Check, Globe, Languages, Mail, MapPin, MessageCircle, Pencil, Phone, Send, Share2, Timer, UserPlus } from '@lucide/vue'
 import { LOCALES, LOCALE_NAMES, locale, setLocale, t, type Locale } from '@/i18n'
@@ -224,6 +224,54 @@ async function submit() {
 }
 
 const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+// ---- the wow: parallax stage, the name written letter by letter, sections that rise in, a bar to join
+
+/** The name as letters (graphemes, so a Hebrew letter with its points stays whole), word by word. */
+const nameWords = computed(() => {
+  const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
+  let i = 0
+  return (page.value?.name ?? '').trim().split(/\s+/).map((w) => (seg ? [...seg.segment(w)].map((x) => x.segment) : [...w]).map((ch) => ({ ch, i: i++ })))
+})
+
+const root = ref<HTMLElement | null>(null)
+let raf = 0
+function onScroll() {
+  if (raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    root.value?.style.setProperty('--sy', String(Math.min(window.scrollY, 600)))
+    pastHero.value = window.scrollY > 420
+  })
+}
+const pastHero = ref(false)
+const formInView = ref(false)
+const showBar = computed(() => state.value === 'ready' && !sent.value && !draft.value && pastHero.value && !formInView.value)
+let formObserver: IntersectionObserver | null = null
+onMounted(() => {
+  if (!reduced) window.addEventListener('scroll', onScroll, { passive: true })
+  else window.addEventListener('scroll', () => { pastHero.value = window.scrollY > 420 }, { passive: true })
+})
+watch(() => state.value === 'ready' && !sent.value, async (on) => {
+  formObserver?.disconnect()
+  if (!on || typeof IntersectionObserver === 'undefined') return
+  await nextTick()
+  const form = document.getElementById('join')
+  if (!form) return
+  formObserver = new IntersectionObserver(([e]) => { formInView.value = !!e?.isIntersecting }, { threshold: 0.05 })
+  formObserver.observe(form)
+}, { immediate: true })
+onUnmounted(() => { window.removeEventListener('scroll', onScroll); formObserver?.disconnect(); if (raf) cancelAnimationFrame(raf) })
+
+/** v-reveal: a section rises in the first time it reaches the screen. */
+const vReveal: Directive<HTMLElement> = {
+  mounted(el) {
+    if (reduced || typeof IntersectionObserver === 'undefined') return
+    el.classList.add('reveal')
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { el.classList.add('in'); io.disconnect() } }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+    io.observe(el)
+  },
+}
 function toForm() {
   const form = document.getElementById('join')
   form?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
@@ -232,7 +280,7 @@ function toForm() {
 </script>
 
 <template>
-  <div class="biz-page min-h-dvh bg-paper" :class="[`tpl-${tpl}`, `lay-${layout}`]" :data-template="tpl">
+  <div ref="root" class="biz-page min-h-dvh bg-paper" :class="[`tpl-${tpl}`, `lay-${layout}`]" :data-template="tpl">
     <!-- my draft: only I see it -->
     <div v-if="draft" class="draft-bar" role="status" data-testid="page-draft">
       <span class="clamp-2">{{ t('biz.draft') }}</span>
@@ -242,8 +290,10 @@ function toForm() {
     <header class="hero">
       <!-- the stage: a cover photo, or the look's own artwork -->
       <div class="stage">
-        <img v-if="state === 'ready' && page?.cover_url" :src="page.cover_url" alt="" class="cover" />
-        <TemplateArt v-else :template="tpl" />
+        <div class="parallax">
+          <img v-if="state === 'ready' && page?.cover_url" :src="page.cover_url" alt="" class="cover" />
+          <TemplateArt v-else :template="tpl" />
+        </div>
         <div class="shade" aria-hidden="true" />
         <div class="topbar mx-auto max-w-lg px-5" style="padding-top: max(0.875rem, env(safe-area-inset-top))">
           <span class="brand"><AppLogo :size="26" :draw="state === 'ready'" class="logo" /><span>{{ t('common.appName') }}</span></span>
@@ -267,12 +317,16 @@ function toForm() {
         </div>
 
         <template v-else-if="state === 'ready' && page">
-          <span class="portrait" :class="{ initials: !page.photo_url }" aria-hidden="true">
-            <img v-if="page.photo_url" :src="page.photo_url" alt="" data-testid="page-photo" />
-            <span v-else>{{ initials }}</span>
+          <span class="halo" aria-hidden="true">
+            <span class="portrait" :class="{ initials: !page.photo_url }">
+              <img v-if="page.photo_url" :src="page.photo_url" alt="" data-testid="page-photo" />
+              <span v-else>{{ initials }}</span>
+            </span>
           </span>
           <p class="eyebrow-h fade-up">{{ eyebrow }}</p>
-          <h1 class="name fade-up" data-testid="page-name">{{ page.name }}</h1>
+          <h1 class="name" :aria-label="page.name" data-testid="page-name">
+            <template v-for="(w, wi) in nameWords" :key="wi"><span class="word" aria-hidden="true"><span v-for="l in w" :key="l.i" class="ltr-in" :style="{ '--i': l.i }">{{ l.ch }}</span></span>{{ wi < nameWords.length - 1 ? ' ' : '' }}</template>
+          </h1>
           <p v-if="page.headline" class="headline fade-up-2" data-testid="page-headline">{{ page.headline }}</p>
           <div v-if="page.area || page.registry" class="meta fade-up-2">
             <span v-if="page.area" class="meta-item"><MapPin :size="15" aria-hidden="true" /><span class="sr-only">{{ t('publicPage.page.area') }}: </span>{{ page.area }}</span>
@@ -324,7 +378,7 @@ function toForm() {
     </header>
 
     <main v-if="state === 'ready' && page" class="sheet relative mx-auto max-w-lg px-5 pt-6" style="padding-bottom: calc(2rem + env(safe-area-inset-bottom))">
-      <section v-if="services.length" class="card fade-up mb-4 p-5" aria-labelledby="services-title" data-testid="page-services">
+      <section v-reveal v-if="services.length" class="card mb-4 p-5" aria-labelledby="services-title" data-testid="page-services">
         <h2 id="services-title" class="eyebrow mb-1">{{ t('biz.services') }}</h2>
         <ul>
           <li v-for="(s, i) in services" :key="i" class="svc">
@@ -338,13 +392,13 @@ function toForm() {
         </ul>
       </section>
 
-      <section v-if="page.about" class="card fade-up mb-4 p-5" aria-labelledby="about-title">
+      <section v-reveal v-if="page.about" class="card mb-4 p-5" aria-labelledby="about-title">
         <h2 id="about-title" class="eyebrow mb-2">{{ t('publicPage.page.about') }}</h2>
         <p class="whitespace-pre-line text-pretty leading-relaxed text-ink-2" style="overflow-wrap: anywhere">{{ page.about }}</p>
       </section>
 
       <!-- the business card: tap to flip to the QR -->
-      <section class="fade-up-2 mb-4" aria-labelledby="card-title">
+      <section v-reveal class="fade-up-2 mb-4" aria-labelledby="card-title">
         <div class="mb-2 flex items-baseline justify-between gap-3 px-1">
           <h2 id="card-title" class="eyebrow">{{ t('biz.card') }}</h2>
           <span class="text-xs text-muted">{{ t('biz.cardHint') }}</span>
@@ -355,7 +409,7 @@ function toForm() {
         />
       </section>
 
-      <section v-if="links.length" class="card fade-up-2 mb-4 p-5" aria-labelledby="links-title">
+      <section v-reveal v-if="links.length" class="card mb-4 p-5" aria-labelledby="links-title">
         <h2 id="links-title" class="eyebrow mb-3">{{ t('biz.links') }}</h2>
         <ul class="flex flex-wrap gap-2" data-testid="page-links">
           <li v-for="l in links" :key="l.key">
@@ -375,7 +429,7 @@ function toForm() {
       </section>
 
       <!-- the form -->
-      <form v-else id="join" class="card fade-up-2 scroll-mt-4 p-5" novalidate data-testid="join-form" @submit.prevent="submit">
+      <form v-reveal v-else id="join" class="card scroll-mt-4 p-5" novalidate data-testid="join-form" @submit.prevent="submit">
         <h2 class="h2 text-[1.3125rem]">{{ t('publicPage.page.form.title') }}</h2>
         <p class="mt-1 text-sm text-muted">{{ t('publicPage.page.form.subtitle', { name: firstName }) }}</p>
 
@@ -464,6 +518,21 @@ function toForm() {
         <span>{{ t('publicPage.page.poweredBy', { app: t('common.appName') }) }}</span>
       </RouterLink>
     </footer>
+
+    <!-- a bar to join, once the big button has scrolled away (and until the form is on screen) -->
+    <Teleport to="body">
+    <Transition name="bar">
+      <div v-if="showBar && page" class="join-bar" :class="`tpl-${tpl}`" data-testid="page-sticky">
+        <span class="join-bar-face" aria-hidden="true">
+          <img v-if="page.photo_url" :src="page.photo_url" alt="" />
+          <span v-else>{{ initials }}</span>
+        </span>
+        <span class="min-w-0 flex-1 truncate text-sm font-bold">{{ page.name }}</span>
+        <a v-if="page.phone && page.whatsapp" :href="waHref" target="_blank" rel="noopener" class="join-bar-wa" :aria-label="t('biz.whatsapp')"><MessageCircle :size="19" aria-hidden="true" /></a>
+        <a href="#join" class="join-bar-go" @click.prevent="toForm">{{ t('biz.join') }}</a>
+      </div>
+    </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -501,6 +570,45 @@ function toForm() {
 .tpl-paper .lang:hover { color: var(--color-ink); }
 .lang[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
 
+/* Parallax: the stage drifts slower than the page and swells a touch. */
+.parallax { position: absolute; inset: 0; transform: translate3d(0, calc(var(--sy, 0) * 0.42px), 0) scale(calc(1 + var(--sy, 0) * 0.0005)); transform-origin: 50% 100%; will-change: transform; }
+.shade { opacity: calc(1 + var(--sy, 0) * 0.002); }
+
+/* A ring of the look's accent light runs around the portrait. */
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.halo { position: relative; display: inline-grid; width: 7rem; border-radius: 30%; }
+.lay-centre .halo { display: grid; margin-inline: auto; border-radius: 50%; }
+.halo::before {
+  content: ''; position: absolute; inset: -9px; border-radius: inherit; padding: 3px; pointer-events: none;
+  background: conic-gradient(from var(--spin), transparent 0deg, transparent 200deg, var(--accent) 300deg, #fff 340deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin 3.2s linear 900ms infinite; opacity: 0.95;
+}
+@keyframes spin { to { --spin: 360deg; } }
+
+/* The name writes itself in, letter by letter. */
+.word { display: inline-block; white-space: nowrap; }
+.ltr-in { display: inline-block; animation: letter 620ms var(--ease-out-soft) calc(380ms + var(--i) * 45ms) both; }
+@keyframes letter { from { opacity: 0; transform: translateY(0.55em) rotate(-6deg); filter: blur(6px); } }
+
+/* Sections rise in as they reach the screen. */
+.reveal { opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 650ms var(--ease-out-soft), transform 650ms var(--ease-out-soft); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* The join bar. */
+.join-bar {
+  position: fixed; inset-inline: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 30; max-width: 30rem; margin-inline: auto;
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem; padding-inline-start: 0.5rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--fade) 82%, transparent); color: var(--h-ink); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.5), inset 0 0 0 1px var(--h-line);
+}
+.join-bar-face { display: grid; place-items: center; flex-shrink: 0; width: 2.4rem; height: 2.4rem; overflow: hidden; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.85rem; font-weight: 800; }
+.join-bar-face img { width: 100%; height: 100%; object-fit: cover; }
+.join-bar-wa { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex-shrink: 0; border-radius: 50%; background: var(--h-chip); box-shadow: inset 0 0 0 1px var(--h-line); }
+.join-bar-go { display: grid; place-items: center; height: 2.6rem; padding-inline: 1.1rem; flex-shrink: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 0.9rem; box-shadow: 0 8px 20px -10px var(--accent-glow); }
+.bar-enter-active, .bar-leave-active { transition: transform 420ms var(--ease-out-soft), opacity 300ms; }
+.bar-enter-from, .bar-leave-to { transform: translateY(140%); opacity: 0; }
+
 /* Who: the portrait rides over the stage's lower edge. */
 .id { position: relative; margin-top: -3.75rem; }
 .lay-centre .id { text-align: center; }
@@ -510,7 +618,7 @@ function toForm() {
   box-shadow: 0 0 0 5px var(--ring, #0d1015), 0 18px 40px -16px var(--accent-glow);
   animation: flap 480ms var(--ease-out-soft) 120ms both; transform-origin: 50% 0;
 }
-.lay-centre .portrait { margin-inline: auto; border-radius: 50%; }
+.lay-centre .portrait { border-radius: 50%; }
 .tpl-road { --ring: #1c1f24; }
 .tpl-sunrise { --ring: #ff6d6a; }
 .tpl-paper { --ring: #fbfaf6; }
@@ -602,7 +710,9 @@ function toForm() {
 .powered:hover { background: var(--color-paper-2); color: var(--color-ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .portrait, .cell, .dim, .cover { animation: none; }
+  .portrait, .cell, .dim, .cover, .ltr-in, .halo::before { animation: none; }
+  .parallax { transform: none; }
+  .bar-enter-active, .bar-leave-active { transition: none; }
   .lang, .powered, .act, .act svg, .link-pill { transition: none; }
 }
 </style>

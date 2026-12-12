@@ -25,6 +25,14 @@ test('the old /t/ link opens the business page with its actions', async ({ page 
   const download = page.waitForEvent('download')
   await page.getByTestId('page-save').click()
   expect((await download).suggestedFilename()).toBe('dana-levi.vcf')
+  // Past the hero, a bar to join appears; it steps aside once the form is on screen.
+  await expect(page.getByTestId('page-sticky')).toHaveCount(0)
+  await page.getByTestId('biz-card').scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollBy(0, -200))
+  await expect(page.getByTestId('page-sticky')).toBeVisible()
+  // A fixed bar: click it where it is (Playwright's own scroll-into-view would move the page under it).
+  await page.getByTestId('page-sticky').getByRole('link', { name: 'הרשמה' }).evaluate((el: HTMLElement) => el.click())
+  await expect(page.getByTestId('page-sticky')).toHaveCount(0)
   await expect(page.getByTestId('join-form')).toBeVisible()
 })
 

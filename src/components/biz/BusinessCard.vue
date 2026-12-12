@@ -2,7 +2,7 @@
 // The instructor's business card: a real card's proportions in the page's look. The front carries
 // the portrait, the name, the licence classes and how to reach them; tap it and it flips to a QR code
 // of the page. The same card is the builder's live preview, filling in as the instructor answers.
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Phone } from '@lucide/vue'
 import { t } from '@/i18n'
 import { encodeQr, qrPath } from '@/lib/qr'
@@ -33,10 +33,34 @@ const qr = computed(() => {
   try { const q = encodeQr(props.url); return { d: qrPath(q, 0), size: q.size } } catch { return null }
 })
 function flip() { if (props.flippable) flipped.value = !flipped.value }
+
+// The card tilts toward the finger (or the mouse), and with the phone itself where the browser
+// reports its angle without asking. A glare follows. Off with reduced motion.
+const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const tilt = ref({ rx: 0, ry: 0, gx: 50, gy: 30, on: false })
+function onMove(e: PointerEvent) {
+  if (reduced) return
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width
+  const y = (e.clientY - r.top) / r.height
+  tilt.value = { rx: (0.5 - y) * 14, ry: (x - 0.5) * 18, gx: x * 100, gy: y * 100, on: true }
+}
+function onLeave() { tilt.value = { rx: 0, ry: 0, gx: 50, gy: 30, on: false } }
+function onOrient(e: DeviceOrientationEvent) {
+  if (tilt.value.on || e.beta == null || e.gamma == null) return
+  const ry = Math.max(-1, Math.min(1, e.gamma / 30))
+  const rx = Math.max(-1, Math.min(1, (e.beta - 45) / 30))
+  tilt.value = { rx: -rx * 8, ry: ry * 10, gx: 50 + ry * 40, gy: 40 + rx * 30, on: false }
+}
+const needsPermission = typeof DeviceOrientationEvent !== 'undefined' && 'requestPermission' in DeviceOrientationEvent
+onMounted(() => { if (!reduced && !props.compact && !needsPermission) window.addEventListener('deviceorientation', onOrient) })
+onUnmounted(() => window.removeEventListener('deviceorientation', onOrient))
+const tiltStyle = computed(() => ({ '--rx': `${tilt.value.rx}deg`, '--ry': `${tilt.value.ry}deg`, '--gx': `${tilt.value.gx}%`, '--gy': `${tilt.value.gy}%` }))
 </script>
 
 <template>
   <div class="biz-card-wrap" :class="[`tpl-${template}`, { compact }]">
+    <div class="tilt" :class="{ live: tilt.on }" :style="tiltStyle" @pointermove="onMove" @pointerleave="onLeave">
     <button
       type="button" class="biz-card" :class="{ flipped }" :disabled="!flippable" :aria-pressed="flippable ? flipped : undefined"
       :aria-label="flippable ? t('biz.cardHint') : t('biz.card')" data-testid="biz-card" @click="flip"
@@ -70,18 +94,23 @@ function flip() { if (props.flippable) flipped.value = !flipped.value }
         <span class="url" dir="ltr">{{ display }}</span>
       </span>
     </button>
+    <span class="glare" aria-hidden="true" />
+    </div>
   </div>
 </template>
 
 <style scoped>
 .biz-card-wrap { perspective: 1100px; }
+.tilt { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 600ms var(--ease-out-soft); border-radius: 1.125rem; }
+.tilt.live { transition: transform 80ms linear; }
+.glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / 0.55), transparent 55%); transform: translateZ(1px); }
 .biz-card {
   position: relative; display: block; width: 100%; aspect-ratio: 1.6; border-radius: 1.125rem; text-align: start;
   transform-style: preserve-3d; transition: transform 700ms var(--ease-out-soft);
   cursor: pointer;
 }
 .biz-card:disabled { cursor: default; }
-.biz-card:not(:disabled):hover { transform: translateY(-3px) rotateX(4deg); }
+.biz-card:not(:disabled):hover { transform: translateY(-3px); }
 .biz-card.flipped, .biz-card.flipped:hover { transform: rotateY(180deg); }
 [dir='rtl'] .biz-card.flipped, [dir='rtl'] .biz-card.flipped:hover { transform: rotateY(-180deg); }
 .biz-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -129,7 +158,9 @@ function flip() { if (props.flippable) flipped.value = !flipped.value }
 .compact .name { font-size: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .biz-card, .face::after { transition: none; }
+  .biz-card, .face::after, .tilt { transition: none; }
+  .tilt { transform: none; }
+  .glare { display: none; }
   .biz-card:not(:disabled):hover { transform: none; }
 }
 </style>

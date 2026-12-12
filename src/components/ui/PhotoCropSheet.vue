@@ -45,11 +45,13 @@ watch(() => props.file, async (file) => {
   cleanup()
   if (!file) return
   zoom.value = 1; pos.value = { x: 0, y: 0 }
+  // Listen before decoding: the editor is on screen as soon as there is a file, and an Escape in
+  // that moment must close it, not the sheet underneath.
+  window.addEventListener('keydown', onKey, true)
   bitmap = await createImageBitmap(file)
   nat.value = { w: bitmap.width, h: bitmap.height }
   src.value = URL.createObjectURL(file)
   requestAnimationFrame(() => { if (frame.value) size.value = frame.value.clientWidth })
-  window.addEventListener('keydown', onKey, true)
 }, { immediate: true })
 
 // Pointers: one moves the photo, two pinch to zoom.
