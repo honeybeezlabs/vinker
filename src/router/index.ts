@@ -4,7 +4,25 @@ import { useAuthStore } from '@/stores/auth'
 const router = createRouter({
   history: createWebHistory(),
   // A hash (e.g. /i/settings#public-page) scrolls to that card once the page has rendered.
-  scrollBehavior: (to) => (to.hash ? new Promise((resolve) => setTimeout(() => resolve({ el: to.hash, top: 16, behavior: 'smooth' }), 350)) : { top: 0 }),
+  // The target of a #hash often renders late (a card that loads its data): wait for it (up to 3s)
+  // and for the page to stop growing above it, then land it under the top bar.
+  scrollBehavior: (to) => {
+    // Only a plain #id is an anchor: an auth redirect's #access_token=… is not a selector.
+    if (!/^#[A-Za-z][\w-]*$/.test(to.hash)) return { top: 0 }
+    return new Promise((resolve) => {
+      const started = Date.now()
+      let lastTop = -1
+      const tick = () => {
+        const el = document.querySelector(to.hash)
+        const top = el ? el.getBoundingClientRect().top + window.scrollY : -1
+        if (el && top === lastTop) return resolve({ el: to.hash, top: 16, behavior: 'smooth' })
+        lastTop = top
+        if (Date.now() - started > 3000) return resolve(el ? { el: to.hash, top: 16 } : { top: 0 })
+        setTimeout(tick, 150)
+      }
+      setTimeout(tick, 300)
+    })
+  },
   routes: [
     { path: '/', name: 'root', component: () => import('@/views/RootView.vue') },
     { path: '/auth', name: 'auth', component: () => import('@/views/auth/AuthView.vue'), meta: { guest: true } },
@@ -13,7 +31,7 @@ const router = createRouter({
     { path: '/privacy', name: 'privacy', component: () => import('@/views/legal/PrivacyView.vue') },
     { path: '/accessibility', name: 'accessibility', component: () => import('@/views/legal/AccessibilityView.vue') },
     { path: '/terms', name: 'terms', component: () => import('@/views/legal/TermsView.vue') },
-    { path: '/t/:slug', name: 'instructor-page', component: () => import('@/views/public/InstructorPageView.vue') },
+    { path: '/t/:slug', redirect: (to) => ({ path: `/${String(to.params.slug)}`, query: to.query }) },
     { path: '/school/:token', name: 'join-school', component: () => import('@/views/school/JoinSchoolView.vue') },
     { path: '/onboarding', name: 'onboarding', component: () => import('@/views/instructor/OnboardingView.vue'), meta: { auth: true } },
     {
@@ -34,6 +52,7 @@ const router = createRouter({
         { path: 'reports', name: 'i-reports', component: () => import('@/views/instructor/ReportsView.vue') },
         { path: 'notifications', name: 'i-notifications', component: () => import('@/views/NotificationsView.vue') },
         { path: 'school', name: 'i-school', component: () => import('@/views/instructor/SchoolView.vue') },
+        { path: 'page', name: 'i-page', component: () => import('@/views/instructor/PageBuilderView.vue'), meta: { focus: true } },
         { path: 'team', name: 'i-team', component: () => import('@/views/instructor/TeamView.vue') },
       ],
     },
@@ -54,6 +73,9 @@ const router = createRouter({
         { path: 'messages', name: 's-messages', component: () => import('@/views/student/MessagesView.vue') },
       ],
     },
+    // The instructor's business page: vinker.honeybeez.io/<slug>. After every app route, so an app
+    // address always wins (the database also refuses those names as slugs).
+    { path: '/:slug([a-z0-9][a-z0-9-]{2,39})', name: 'instructor-page', component: () => import('@/views/public/InstructorPageView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

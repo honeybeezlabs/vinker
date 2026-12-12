@@ -249,3 +249,29 @@
 /* Arrows drawn for right-to-left (ChevronLeft = forward, ChevronRight = back) point the
    other way when the app runs left-to-right (Russian). Put `dir-icon` on every directional icon. */
 [dir='ltr'] .dir-icon { transform: scaleX(-1); }
+
+/* The business page's four looks (instructor_pages.template). Each sets the hero's colours; the page,
+   the business card and the builder's live card all read the same variables. */
+.tpl-night {
+  --h-bg: radial-gradient(130% 90% at 85% 0%, #222a37 0%, var(--color-asphalt) 55%, #090b10 100%);
+  --h-ink: #fff; --h-muted: rgb(255 255 255 / 0.66); --h-chip: rgb(255 255 255 / 0.07); --h-line: rgb(255 255 255 / 0.12);
+  --accent: var(--color-plate); --accent-ink: var(--color-ink); --accent-glow: rgb(245 194 17 / 0.55);
+}
+.tpl-road {
+  --h-bg:
+    radial-gradient(80% 60% at 100% 0%, rgb(255 212 59 / 0.12) 0%, transparent 60%),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 5px),
+    linear-gradient(170deg, #3a3f47 0%, #262a30 55%, #17191d 100%);
+  --h-ink: #fff; --h-muted: rgb(255 255 255 / 0.7); --h-chip: rgb(255 255 255 / 0.08); --h-line: rgb(255 255 255 / 0.16);
+  --accent: #fff; --accent-ink: #17191d; --accent-glow: rgb(255 255 255 / 0.35);
+}
+.tpl-sunrise {
+  --h-bg: radial-gradient(120% 80% at 80% 110%, #ffd27a 0%, transparent 55%), linear-gradient(160deg, #ff7a59 0%, #ff4f7b 48%, #6d4aff 100%);
+  --h-ink: #fff; --h-muted: rgb(255 255 255 / 0.82); --h-chip: rgb(255 255 255 / 0.16); --h-line: rgb(255 255 255 / 0.28);
+  --accent: #fff; --accent-ink: #3a1d5c; --accent-glow: rgb(255 255 255 / 0.45);
+}
+.tpl-paper {
+  --h-bg: radial-gradient(90% 70% at 90% 0%, #eaf6ee 0%, transparent 60%), #fbfaf6;
+  --h-ink: var(--color-ink); --h-muted: var(--color-ink-2); --h-chip: rgb(11 13 18 / 0.045); --h-line: rgb(11 13 18 / 0.1);
+  --accent: var(--color-brand); --accent-ink: #fff; --accent-glow: rgb(18 161 80 / 0.4);
+}

@@ -77,7 +77,7 @@ function markInvited() {
 
 async function go(key: StepKey) {
   const target = actionFor(key, f.value)
-  if (target === 'page') { void router.push({ path: '/i/settings', hash: '#public-page' }); return }
+  if (target === 'page') { void router.push('/i/page'); return }
   if (target === 'invite') { await openInvite(); return }
   if (target === 'hours') await loadHours()
   sheet.value = target

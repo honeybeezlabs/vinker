@@ -8,7 +8,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@/i18n'
 import { useRouter } from 'vue-router'
 import { LogOut, Link2, Trash2, Ban, Plus, Lock, CalendarCog } from '@lucide/vue'
-import { deleteSkill, getMyBusiness, saveMyBusiness, listSkills, activeInvitation, createInvitation, listAvailability, removeBlockedTime, setAvailability, upcomingBlockedTimes, updateInstructorRules, updateProfile } from '@/lib/api'
+import { priceUnpricedLessons, unpricedLessonsCount, deleteSkill, getMyBusiness, saveMyBusiness, listSkills, activeInvitation, createInvitation, listAvailability, removeBlockedTime, setAvailability, upcomingBlockedTimes, updateInstructorRules, updateProfile } from '@/lib/api'
 import { humanError } from '@/lib/errors'
 import { SKILL_TRACKS, addTrackSkill, groupByTrack, type SkillTrack } from '@/lib/curriculum'
 import { formatDayLong, formatTime, timeRange } from '@/lib/time'
@@ -92,7 +92,7 @@ async function load() {
 
 async function run(key: string, fn: () => Promise<unknown>, done = t('common.status.saved')) {
   saving.value = key
-  try { await fn(); toast.success(done) } catch (e) { toast.error(humanError(e)) } finally { saving.value = null }
+  try { await fn(); if (done) toast.success(done) } catch (e) { toast.error(humanError(e)) } finally { saving.value = null }
 }
 async function loadBusiness() {
   if (auth.acting || !auth.userId) return
@@ -117,7 +117,19 @@ const saveProfile = () => {
     await auth.loadContext()
   })
 }
-const savePrices = () => run('prices', async () => { await updateInstructorRules(auth.instructorId!, prices.value); await auth.loadContext() })
+const savePrices = () => run('prices', async () => { await updateInstructorRules(auth.instructorId!, prices.value); await auth.loadContext(); await loadUnpriced() })
+// Lessons recorded while the price was 0 carry no charge. Once a price exists, offer to apply it.
+const unpriced = ref(0)
+async function loadUnpriced() {
+  if (pricesLocked.value || !(Number(auth.currentInstructor?.lesson_price ?? 0) > 0)) { unpriced.value = 0; return }
+  unpriced.value = await unpricedLessonsCount().catch(() => 0)
+}
+onMounted(loadUnpriced)
+const applyPrice = () => run('apply-price', async () => {
+  const n = await priceUnpricedLessons()
+  unpriced.value = 0
+  toast.success(t('settings.prices.applied', { count: n }))
+}, '')
 async function addSkillRow() {
   const title = newSkill.value.trim()
   const area = newArea.value.trim() || t('settings.curriculum.generalArea')
@@ -181,7 +193,7 @@ onMounted(load)
 
     <RegistryCard v-if="!auth.acting" class="mb-7" />
 
-    <section class="mb-7">
+    <section id="prices" class="mb-7 scroll-mt-6">
       <h2 class="h2 mb-1">{{ t('settings.prices.title') }}</h2>
       <p class="mb-3 text-sm text-muted">{{ pricesLocked ? t('team.employee.pricesHint') : t('settings.prices.hint') }}</p>
       <div class="grid grid-cols-2 gap-3">
@@ -192,6 +204,12 @@ onMounted(load)
         <Lock :size="15" class="shrink-0" /><span class="clamp-2">{{ t('team.employee.setBy', { school: auth.employedAt || t('team.employee.aSchool') }) }}</span>
       </p>
       <button v-else type="button" class="btn btn-secondary mt-3 w-full" :disabled="saving === 'prices'" @click="savePrices"><Spinner v-if="saving === 'prices'" /><template v-else>{{ t('settings.prices.save') }}</template></button>
+      <div v-if="unpriced > 0" class="mt-3 rounded-2xl bg-amber-100 p-4" role="status" data-testid="unpriced-offer">
+        <p class="text-sm font-semibold text-[#6b3d06]">{{ t('settings.prices.unpriced', { count: unpriced }) }}</p>
+        <button type="button" class="btn btn-primary mt-3 w-full" :disabled="saving === 'apply-price'" data-testid="unpriced-apply" @click="applyPrice">
+          <Spinner v-if="saving === 'apply-price'" /><template v-else>{{ t('settings.prices.apply') }}</template>
+        </button>
+      </div>
     </section>
 
     <p v-if="settingsLocked" class="mb-4 flex items-center gap-2 rounded-xl bg-paper-2 px-3 py-2.5 text-sm font-semibold text-ink-2" data-testid="settings-locked">

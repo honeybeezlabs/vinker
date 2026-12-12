@@ -69,7 +69,8 @@ Every licence class (car, motorcycle A2/A1/A, truck, bus, tractor), in Hebrew, A
 - **One-tap messages**: payment request, lesson reminder, summary, running late, good luck. Written in the student's language, editable, sent in the app and/or WhatsApp. Automatic reminders X hours before each lesson.
 - **Documents and signatures**: end-to-end encrypted files (the server holds ciphertext only) and remote signatures that keep the exact text and its hash.
 - **Voice assistant**: "who's next?", "how many lessons today?", "call Noa".
-- **A public join page**: a personal link and a QR sticker for the car; requests land on the roster.
+- **A business page and digital business card** at `/<slug>` (e.g. `/dana-levi`): four looks, portrait and cover, services and prices, call / WhatsApp / save-contact / share, a card that flips to a QR code, and the join form (requests land on the roster). Built in a few minutes through a chat-style builder at `/i/page`; a draft previews only for its owner. The old `/t/<slug>` links redirect.
+- **No price, no debt warning**: with a lesson price of 0, lessons carry no charge; Today says so, and after a price is set, Settings offers to apply it to the lessons recorded at 0.
 
 - **Close a lesson in 15 seconds**: one sheet after the lesson: attended or not, skills that moved, a dictated summary that reaches the student, and the payment taken in the car.
 - **Freed slots fill themselves**: students who want an earlier lesson hear about a cancellation at once, with booking opened on that time.
@@ -127,7 +128,7 @@ Demo accounts (password `Hege-demo-2026!`, local only):
 | `itai@hege.test` | Student, manual car, paid ahead |
 | `gal@hege.test` | Motorcycle student (A1, already holds A2) |
 
-Public pages: `/t/dana-levi` (join page), `/join/demo-invite-yael-token` (student invite), `/school/demo-employee-invite` (employee invite).
+Public pages: `/dana-levi` (business page; `/t/dana-levi` redirects), `/join/demo-invite-yael-token` (student invite), `/school/demo-employee-invite` (employee invite).
 
 Accounts on a hosted project: `npm run user:create -- --help` (instructors, employees, students; see [`DEPLOY.md`](DEPLOY.md) §13).
 

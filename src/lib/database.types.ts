@@ -199,14 +199,14 @@ isOneToOne: true
                   ]
                 },"instructor_pages": {
                   Row: {
-                    "about": string | null,"area": string | null,"created_at": string,"enabled": boolean,"headline": string | null,"instructor_id": string,"show_price": boolean,"slug": string
+                    "about": string | null,"area": string | null,"cover_path": string | null,"created_at": string,"email": string | null,"enabled": boolean,"facebook": string | null,"headline": string | null,"instagram": string | null,"instructor_id": string,"languages": (string)[],"photo_path": string | null,"services": NonNullable<Json>,"show_phone": boolean,"show_price": boolean,"slug": string,"template": string,"tiktok": string | null,"updated_at": string,"website": string | null,"whatsapp": boolean,"years_experience": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "about"?: string | null,"area"?: string | null,"created_at"?: string,"enabled"?: boolean,"headline"?: string | null,"instructor_id": string,"show_price"?: boolean,"slug": string
+                    "about"?: string | null,"area"?: string | null,"cover_path"?: string | null,"created_at"?: string,"email"?: string | null,"enabled"?: boolean,"facebook"?: string | null,"headline"?: string | null,"instagram"?: string | null,"instructor_id": string,"languages"?: (string)[],"photo_path"?: string | null,"services"?: NonNullable<Json>,"show_phone"?: boolean,"show_price"?: boolean,"slug": string,"template"?: string,"tiktok"?: string | null,"updated_at"?: string,"website"?: string | null,"whatsapp"?: boolean,"years_experience"?: number | null
                   }
                   Update: {
-                    "about"?: string | null,"area"?: string | null,"created_at"?: string,"enabled"?: boolean,"headline"?: string | null,"instructor_id"?: string,"show_price"?: boolean,"slug"?: string
+                    "about"?: string | null,"area"?: string | null,"cover_path"?: string | null,"created_at"?: string,"email"?: string | null,"enabled"?: boolean,"facebook"?: string | null,"headline"?: string | null,"instagram"?: string | null,"instructor_id"?: string,"languages"?: (string)[],"photo_path"?: string | null,"services"?: NonNullable<Json>,"show_phone"?: boolean,"show_price"?: boolean,"slug"?: string,"template"?: string,"tiktok"?: string | null,"updated_at"?: string,"website"?: string | null,"whatsapp"?: boolean,"years_experience"?: number | null
                   }
                   Relationships: [
                     {
@@ -1208,6 +1208,9 @@ isOneToOne: false
               "full_name": string,"instructor_id": string,"is_me": boolean,"role": string
             }[]
                            },
+"price_unpriced_lessons":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "public_instructor_page":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -1394,6 +1397,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"slug_available":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
 "student_overview":
 { Args: { "p_student_id"?: string }; Returns: Json
                            },
@@ -1406,6 +1412,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "instructor_id": string,"permissions": Json
             }[]
+                           },
+"unpriced_lessons_count":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "update_my_details":
 { Args: { "p_full_name": string,"p_phone": string,"p_pickup"?: string }; Returns: {

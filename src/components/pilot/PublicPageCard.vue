@@ -269,6 +269,13 @@ async function downloadSticker() {
   <section id="public-page" class="scroll-mt-6" data-testid="public-page-card">
     <h2 class="h2 mb-1">{{ t('publicPage.card.title') }}</h2>
     <p class="mb-3 text-sm text-muted">{{ t('publicPage.card.hint') }}</p>
+    <RouterLink to="/i/page" class="card card-press mb-3 flex items-center gap-3 p-4" data-testid="open-builder">
+      <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-plate text-ink"><Sparkles :size="20" aria-hidden="true" /></span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-bold">{{ saved ? t('builder.entryEdit') : t('builder.entry') }}</span>
+        <span class="block text-sm text-muted">{{ t('builder.entryHint') }}</span>
+      </span>
+    </RouterLink>
 
     <div v-if="loading" class="grid gap-3" aria-busy="true"><div class="skeleton h-40 rounded-[1.75rem]" /><div class="skeleton h-64" /></div>
 

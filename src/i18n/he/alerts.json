@@ -33,5 +33,7 @@
     "other": "{count} חובות פתוחים"
   },
   "birthdayTitle": "{name} · יום הולדת היום",
-  "birthdayText": "מזל טוב"
+  "birthdayText": "מזל טוב",
+  "noPriceTitle": "אין מחיר לשיעור",
+  "noPriceText": "בלי מחיר, שיעור שהתקיים לא נרשם כחוב. קבעו מחיר בהגדרות."
 }

@@ -2,7 +2,7 @@
 // Everything that is not the daily road: vehicles, school, money, reports, settings, and the pilot's feedback line.
 import { computed, h, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Banknote, ChartNoAxesColumn, Settings, Bell, ChevronLeft, LogOut, Link2, School, MessageSquareHeart, UsersRound, BriefcaseBusiness } from '@lucide/vue'
+import { Banknote, ChartNoAxesColumn, Settings, Bell, ChevronLeft, LogOut, Link2, School, MessageSquareHeart, UsersRound, BriefcaseBusiness, IdCard } from '@lucide/vue'
 import { t } from '@/i18n'
 import { accounts, listVehicles } from '@/lib/api'
 import { schoolOverview } from '@/lib/platform'
@@ -42,6 +42,7 @@ const items = computed(() => [
   ...(auth.isTeamOwner ? [{ to: '/i/team', icon: UsersRound, title: t('team.day.entry.title'), text: t('team.day.entry.text'), tone: 'muted' }] : []),
   { to: '/i/school', icon: School, title: school.data.value?.name ?? t('more.school.title'), text: school.data.value ? t('more.school.members', { count: school.data.value.members?.length ?? 1 }) : t('more.school.text'), tone: 'muted' },
   ...(auth.may('money') ? [{ to: '/i/finance', icon: Banknote, title: t('more.finance.title'), text: debt.value ? t('more.finance.owed', { amount: formatMoney(debt.value) }) : t('more.finance.text'), tone: debt.value ? 'danger' : 'muted' }] : []),
+  ...(!auth.acting ? [{ to: '/i/page', icon: IdCard, title: t('builder.entryEdit'), text: t('builder.entryHint'), tone: 'muted' }] : []),
   { to: '/i/reports', icon: ChartNoAxesColumn, title: t('more.reports.title'), text: t('more.reports.text'), tone: 'muted' },
   { to: '/i/notifications', icon: Bell, title: t('more.notifications.title'), text: t('more.notifications.text'), tone: 'muted' },
   { to: '/i/settings', icon: Settings, title: t('more.settings.title'), text: t('more.settings.text'), tone: 'muted' },

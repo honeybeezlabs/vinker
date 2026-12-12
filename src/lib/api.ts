@@ -426,3 +426,12 @@ export type EtaStatus = 'on_way' | 'late5' | 'late10' | 'arrived'
 export async function lessonEta(lessonId: string, status: EtaStatus) {
   return unwrap(await supabase.rpc('lesson_eta', { p_lesson_id: lessonId, p_status: status }))
 }
+
+// ---- lessons recorded while the price was 0 (no charge, so no debt) ----
+export async function unpricedLessonsCount(): Promise<number> {
+  return Number(unwrap(await supabase.rpc('unpriced_lessons_count')) ?? 0)
+}
+/** Give every scheduled 0-priced lesson today's price. Waived no-shows stay waived. */
+export async function priceUnpricedLessons(): Promise<number> {
+  return Number(unwrap(await supabase.rpc('price_unpriced_lessons')) ?? 0)
+}

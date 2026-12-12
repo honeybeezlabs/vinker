@@ -60,7 +60,7 @@ Dashboard → **SQL Editor**, run each query. Every one must return what the com
 select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity;
 
--- Storage buckets come from the migrations: expect avatars | false and documents | false
+-- Storage buckets come from the migrations: expect avatars | false, documents | false and pages | true (business-page photos are public by design)
 select id, public, file_size_limit, allowed_mime_types from storage.buckets order by id;
 
 -- No demo data leaked into production (expect 0)

@@ -152,7 +152,7 @@ for (const locale of ['he', 'ar', 'ru']) {
         ['dashboard', '/i'], ['calendar', '/i/calendar'], ['students', '/i/students'],
         ...['overview', 'lessons', 'skills', 'test', 'money', 'docs', 'notes'].map((t) => [`student:${t}`, `/i/students/${NOA}?tab=${t}`] as [string, string]),
         ['tests', '/i/tests'], ['more', '/i/more'], ['vehicles', '/i/vehicles'], ['vehicle', `/i/vehicles/${YARIS}`],
-        ['finance', '/i/finance'], ['reports', '/i/reports'], ['settings', '/i/settings'], ['notifications', '/i/notifications'],
+        ['finance', '/i/finance'], ['reports', '/i/reports'], ['settings', '/i/settings'], ['page-builder', '/i/page'], ['notifications', '/i/notifications'],
         ['school', '/i/school'], ['team', '/i/team'],
       ]
       for (const [label, path] of screens) { await page.goto(path); await audit(page, L(label)) }
@@ -182,7 +182,7 @@ for (const locale of ['he', 'ar', 'ru']) {
       await page.goto('/auth?mode=signup&role=instructor'); await audit(page, L('signup'))
       await page.goto('/join/demo-invite-yael-token'); await page.waitForTimeout(1500); await audit(page, L('join'))
       await page.goto('/school/demo-school-invite'); await page.waitForTimeout(800); await audit(page, L('join-school'))
-      for (const [label, path] of [['public-page', '/t/dana-levi'], ['privacy', '/privacy'], ['terms', '/terms'], ['accessibility', '/accessibility']] as const) { await page.goto(path); await page.waitForTimeout(900); await audit(page, L(label)) }
+      for (const [label, path] of [['public-page', '/dana-levi'], ['privacy', '/privacy'], ['terms', '/terms'], ['accessibility', '/accessibility']] as const) { await page.goto(path); await page.waitForTimeout(900); await audit(page, L(label)) }
       await page.evaluate(() => localStorage.setItem('hege:locale', 'he'))
       await signIn(page, SEED.student.email)
       await expect(page).toHaveURL(/\/s$/)

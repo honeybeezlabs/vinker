@@ -6,7 +6,7 @@ import { SEED, signIn, signUp, unique } from './helpers'
 
 test('a stranger asks to join through the public page, and the instructor adds them', async ({ page, browser }) => {
   // Signed out, on the instructor's public page.
-  await page.goto('/t/dana-levi')
+  await page.goto('/dana-levi')
   await expect(page.getByTestId('page-name')).toContainText('דנה')
   await expect(page.getByTestId('page-classes')).toBeVisible()
   const name = `יונתן ${Date.now() % 10000}`

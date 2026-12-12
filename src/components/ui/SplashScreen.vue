@@ -11,7 +11,10 @@ const SEEN = 'winker:splash'
 const PUBLIC = /^\/(t|privacy|terms|accessibility|reset|join|school)(\/|$)/
 const auth = useAuthStore()
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-const show = ref(!sessionStorage.getItem(SEEN) && !PUBLIC.test(location.pathname))
+// A business page (/<slug>) opens instantly too; /auth and /onboarding are app screens.
+const BUSINESS = /^\/[a-z0-9][a-z0-9-]{2,39}\/?$/
+const isPublic = (p: string) => PUBLIC.test(p) || (BUSINESS.test(p) && !['/auth', '/onboarding'].includes(p.replace(/\/$/, '')))
+const show = ref(!sessionStorage.getItem(SEEN) && !isPublic(location.pathname))
 
 onMounted(async () => {
   if (!show.value) return
